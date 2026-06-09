@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>亚马逊运营如何从零搭建 Codex 与 Claude Code 环境 - Brainyxia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-glow: #00f0ff;
+            --secondary-glow: #7000ff;
+            --bg-color: #0b0d17;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: #ffffff;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        .font-tech {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.45;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #00f0ff, #7000ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+        }
+
+        .neon-btn {
+            background: var(--primary-glow);
+            color: #020617;
+            transition: all 0.3s ease;
+            letter-spacing: 0.04em;
+        }
+
+        .neon-btn:hover {
+            background: #67e8f9;
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.55);
+        }
+
+        .ppt-frame {
+            width: 100%;
+            height: calc(100vh - 89px);
+            border: 0;
+            background: #020617;
+        }
+
+        .auth-overlay {
+            position: fixed;
+            inset: 89px 0 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: radial-gradient(circle at center, rgba(0, 240, 255, 0.12), rgba(11, 13, 23, 0.96) 55%);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                overflow: auto;
+            }
+
+            .ppt-frame {
+                height: calc(100vh - 73px);
+                min-height: 620px;
+            }
+
+            .auth-overlay {
+                inset: 73px 0 0;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <canvas id="particle-canvas"></canvas>
+
+    <nav class="w-full py-6 px-8 flex justify-between items-center z-50 border-b border-white/10 bg-black/20 backdrop-blur-md sticky top-0">
+        <a href="../index.html" class="flex items-center gap-3">
+            <i class="fa-solid fa-brain text-cyan-400 text-2xl animate-pulse"></i>
+            <span class="font-tech text-2xl font-bold tracking-wider text-white">Brainyxia</span>
+        </a>
+        <div class="hidden md:flex gap-8 text-sm text-gray-400 items-center">
+            <a href="../index.html" class="hover:text-cyan-400 transition-colors">首页</a>
+            <a href="../tools.html" class="hover:text-cyan-400 transition-colors">工具箱</a>
+            <a href="../courses.html" class="text-cyan-400 font-semibold">智能体课程</a>
+        </div>
+        <button class="md:hidden text-white text-2xl" onclick="toggleMobileMenu()">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </nav>
+
+    <div id="mobile-menu" class="fixed inset-0 bg-black/95 backdrop-blur-md z-40 hidden flex-col items-center justify-center gap-8 md:hidden">
+        <button onclick="toggleMobileMenu()" class="absolute top-6 right-6 text-white text-3xl">
+            <i class="fa-solid fa-times"></i>
+        </button>
+        <a href="../index.html" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">首页</a>
+        <a href="../tools.html" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">工具箱</a>
+        <a href="../courses.html" class="text-2xl text-cyan-400 font-semibold" onclick="toggleMobileMenu()">智能体课程</a>
+    </div>
+
+    <main class="relative z-10">
+        <iframe
+            id="ppt-frame"
+            class="ppt-frame"
+            title="亚马逊运营如何从零搭建 Codex 与 Claude Code 环境"
+            data-src="https://z8jvc9rjky.coze.site/"
+            allow="clipboard-read; clipboard-write; fullscreen; microphone; camera"
+            allowfullscreen>
+        </iframe>
+    </main>
+
+    <section id="auth-overlay" class="auth-overlay">
+        <form id="auth-form" class="glass-panel w-full max-w-md rounded-xl p-8">
+            <div class="mb-7">
+                <div class="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-400/30 mb-5">
+                    <i class="fa-solid fa-lock text-cyan-300 text-xl"></i>
+                </div>
+                <p class="text-xs uppercase tracking-[0.28em] text-cyan-300 mb-3">Protected Access</p>
+                <h1 class="text-3xl font-bold mb-3">输入密码访问 <span class="gradient-text font-tech">课程 PPT</span></h1>
+                <p class="text-sm leading-relaxed text-gray-400">验证通过后，将在当前页面内打开演示内容。</p>
+            </div>
+
+            <label for="password" class="block text-sm font-semibold text-gray-300 mb-2">访问密码</label>
+            <div class="relative mb-4">
+                <input
+                    id="password"
+                    type="password"
+                    autocomplete="current-password"
+                    class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 pr-12 text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                    placeholder="请输入密码">
+                <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-cyan-300 transition-colors" aria-label="显示或隐藏密码">
+                    <i class="fa-solid fa-eye"></i>
+                </button>
+            </div>
+            <p id="auth-error" class="min-h-5 text-sm text-red-300"></p>
+
+            <button type="submit" class="neon-btn mt-4 w-full rounded-lg py-3 font-bold flex items-center justify-center gap-2">
+                验证并进入 <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+    </section>
+
+    <script>
+        const ACCESS_PASSWORD = '必胜哥和VAE的跨境圈子';
+        const AUTH_KEY = 'brainyxia_ppt_auth_v2';
+
+        const overlay = document.getElementById('auth-overlay');
+        const frame = document.getElementById('ppt-frame');
+        const form = document.getElementById('auth-form');
+        const passwordInput = document.getElementById('password');
+        const error = document.getElementById('auth-error');
+        const togglePassword = document.getElementById('toggle-password');
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+            menu.classList.toggle('flex');
+        }
+
+        function unlockPpt() {
+            error.textContent = '';
+            overlay.classList.add('hidden');
+            frame.src = frame.dataset.src;
+            sessionStorage.setItem(AUTH_KEY, 'true');
+        }
+
+        if (sessionStorage.getItem(AUTH_KEY) === 'true') {
+            unlockPpt();
+        }
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            if (passwordInput.value === ACCESS_PASSWORD) {
+                unlockPpt();
+                return;
+            }
+
+            error.textContent = '密码不正确，请重新输入。';
+            passwordInput.value = '';
+            passwordInput.focus();
+        });
+
+        togglePassword.addEventListener('click', () => {
+            const isPassword = passwordInput.type === 'password';
+            passwordInput.type = isPassword ? 'text' : 'password';
+            togglePassword.innerHTML = isPassword ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+        });
+
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let width;
+        let height;
+        let particles = [];
+        const particleCount = 52;
+        const connectionDistance = 145;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.45;
+                this.vy = (Math.random() - 0.5) * 0.45;
+                this.size = Math.random() * 2 + 1;
+                this.color = Math.random() > 0.5 ? '#00f0ff' : '#7000ff';
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            resize();
+            particles = [];
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, width, height);
+
+            particles.forEach((particle, index) => {
+                particle.update();
+                particle.draw();
+
+                for (let j = index + 1; j < particles.length; j++) {
+                    const next = particles[j];
+                    const dx = particle.x - next.x;
+                    const dy = particle.y - next.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < connectionDistance) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0, 240, 255, ${0.16 * (1 - distance / connectionDistance)})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(particle.x, particle.y);
+                        ctx.lineTo(next.x, next.y);
+                        ctx.stroke();
+                    }
+                }
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', initParticles);
+        initParticles();
+        animateParticles();
+    </script>
+</body>
+</html>
