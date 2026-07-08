@@ -211,7 +211,7 @@
                         <select id="modelSelect" onchange="updateModelBadge()" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 text-sm text-gray-300 focus:border-yellow-400 outline-none font-mono appearance-none">
                             <option value="gemini-3-pro-image-preview">Gemini 3 Pro (高质量)</option>
                             <option value="gemini-3.1-flash-image-preview">Gemini 3.1 Flash (快速)</option>
-                            <option value="gpt-image-2-all">GPT Image 2 All (多图合成)</option>
+                            <option value="gpt-image-2">GPT Image 2 (参考图编辑)</option>
                         </select>
                         <i class="fas fa-chevron-down absolute right-3 top-3 text-xs text-gray-500 pointer-events-none"></i>
                     </div>
@@ -566,7 +566,8 @@
 
     <script>
         // --- 状态管理 ---
-        const GPT_IMAGE_MODEL = 'gpt-image-2-all';
+        const GPT_IMAGE_MODEL = 'gpt-image-2';
+        const LEGACY_GPT_IMAGE_MODELS = ['gpt-image-2-all'];
 
         const state = {
             refImages: [],
@@ -599,21 +600,35 @@
                 document.getElementById('autoSaveToggle').checked = autoSave === 'true';
             }
             // 加载保存的模型选择
-            const savedModel = localStorage.getItem('nano_banana_model');
-            if (savedModel) {
+            const savedModel = normalizeImageModel(localStorage.getItem('nano_banana_model'));
+            if (savedModel && modelOptionExists(savedModel)) {
                 document.getElementById('modelSelect').value = savedModel;
             }
             updateModelBadge();
         });
 
         // --- UI 逻辑: 模型切换 ---
+        function normalizeImageModel(model) {
+            if (LEGACY_GPT_IMAGE_MODELS.includes(model)) return GPT_IMAGE_MODEL;
+            return model || '';
+        }
+
+        function modelOptionExists(model) {
+            const select = document.getElementById('modelSelect');
+            return Array.from(select.options).some(option => option.value === model);
+        }
+
         function updateModelBadge() {
             const select = document.getElementById('modelSelect');
+            const normalizedModel = normalizeImageModel(select.value);
+            if (normalizedModel && normalizedModel !== select.value && modelOptionExists(normalizedModel)) {
+                select.value = normalizedModel;
+            }
             const model = select.value;
             const badge = document.getElementById('modelBadge');
             const badgeShort = document.getElementById('modelBadgeShort');
             if (model === GPT_IMAGE_MODEL) {
-                badge.textContent = 'GPT Image 2 All';
+                badge.textContent = 'GPT Image 2';
                 badgeShort.textContent = 'GPT';
             } else if (model.includes('flash')) {
                 badge.textContent = 'Gemini 3.1 Flash';
@@ -803,11 +818,11 @@
         async function generateImage() {
             if (state.isGenerating) return;
 
-            const host = document.getElementById('apiHost').value.replace(/\/$/, '');
+            const host = document.getElementById('apiHost').value.trim();
             const key = document.getElementById('apiToken').value.trim();
             const prompt = document.getElementById('promptInput').value.trim();
             const aspectRatio = document.getElementById('aspectRatioSelect').value;
-            const model = document.getElementById('modelSelect').value;
+            const model = normalizeImageModel(document.getElementById('modelSelect').value);
             // 获取画质选择
             const imageQuality = document.getElementById('imageQualitySelect').value;
 
@@ -894,8 +909,17 @@
         }
 
         async function requestGptImageGeneration(host, key, prompt, settings) {
-            const imageSize = getGptImageSize(settings.aspectRatio, settings.imageQuality);
-            const url = `${host}/v1/images/generations`;
+            const imageSize = getGptImageSize(settings.aspectRatio);
+            const hasReferenceImages = state.refImages && state.refImages.length > 0;
+            const data = hasReferenceImages
+                ? await requestGptImageEdit(host, key, prompt, imageSize)
+                : await requestGptImageTextGeneration(host, key, prompt, imageSize);
+
+            return buildImageResultFromResponse(data, imageSize);
+        }
+
+        async function requestGptImageTextGeneration(host, key, prompt, imageSize) {
+            const url = normalizeImageEndpoint(host, 'generations');
             const payload = {
                 model: GPT_IMAGE_MODEL,
                 size: imageSize,
@@ -903,40 +927,87 @@
                 prompt: prompt
             };
 
-            if (state.refImages && state.refImages.length > 0) {
-                payload.image = state.refImages.map(img => `data:${img.mimeType};base64,${img.data}`);
-            }
-
-            const data = await postJson(url, {
+            return postJson(url, {
                 'Accept': 'application/json',
                 'Authorization': `Bearer ${key}`,
                 'Content-Type': 'application/json'
             }, payload);
+        }
 
-            const firstImage = data.data?.[0] || {};
-            const base64Img = normalizeBase64Image(firstImage.b64_json || firstImage.base64 || firstImage.image);
-            if (base64Img) {
-                return {
-                    displayUrl: `data:image/png;base64,${base64Img}`,
-                    historyImage: base64Img,
-                    base64Img: base64Img,
-                    imageSize: imageSize,
-                    isUrl: false
-                };
+        async function requestGptImageEdit(host, key, prompt, imageSize) {
+            const url = normalizeImageEndpoint(host, 'edits');
+            const formData = new FormData();
+
+            state.refImages.forEach((img, index) => {
+                const blob = base64ToBlob(img.data, img.mimeType);
+                formData.append('image', blob, `reference_${index + 1}.${mimeToExtension(img.mimeType)}`);
+            });
+
+            formData.append('prompt', prompt);
+            formData.append('model', GPT_IMAGE_MODEL);
+            formData.append('n', '1');
+            formData.append('size', imageSize);
+
+            return postFormData(url, {
+                'Accept': 'application/json',
+                'Authorization': `Bearer ${key}`
+            }, formData);
+        }
+
+        async function buildImageResultFromResponse(data, imageSize) {
+            const imageValue = extractImageFromResponse(data);
+            if (!imageValue) {
+                throw new Error(data.error?.message || '未返回图片');
             }
 
-            if (firstImage.url) {
-                const fetchedBase64 = await imageUrlToBase64(firstImage.url);
+            if (isImageUrl(imageValue)) {
+                const fetchedBase64 = await imageUrlToBase64(imageValue);
                 return {
-                    displayUrl: firstImage.url,
-                    historyImage: fetchedBase64 || firstImage.url,
+                    displayUrl: imageValue,
+                    historyImage: fetchedBase64 || imageValue,
                     base64Img: fetchedBase64,
                     imageSize: imageSize,
                     isUrl: !fetchedBase64
                 };
             }
 
-            throw new Error(data.error?.message || '未返回图片');
+            const mimeType = getDataUriMimeType(imageValue) || 'image/png';
+            const base64Img = normalizeBase64Image(imageValue);
+            if (!base64Img) {
+                throw new Error(data.error?.message || '未返回图片');
+            }
+
+            return {
+                displayUrl: `data:${mimeType};base64,${base64Img}`,
+                historyImage: base64Img,
+                base64Img: base64Img,
+                imageSize: imageSize,
+                isUrl: false
+            };
+        }
+
+        function normalizeImageEndpoint(host, route) {
+            let base = (host || 'https://yunwu.ai').trim().replace(/\/+$/, '');
+            const knownSuffixes = [
+                '/v1/images/generations',
+                '/v1/images/edits',
+                '/images/generations',
+                '/images/edits',
+                '/v1/chat/completions',
+                '/chat/completions'
+            ];
+
+            for (const suffix of knownSuffixes) {
+                if (base.endsWith(suffix)) {
+                    base = base.slice(0, -suffix.length);
+                    break;
+                }
+            }
+
+            if (base.endsWith('/v1')) {
+                return `${base}/images/${route}`;
+            }
+            return `${base}/v1/images/${route}`;
         }
 
         async function postJson(url, headers, payload) {
@@ -957,24 +1028,134 @@
             return response.json();
         }
 
-        function normalizeBase64Image(value) {
-            if (!value || typeof value !== 'string') return '';
-            return value.includes(',') ? value.split(',').pop() : value;
-        }
+        async function postFormData(url, headers, formData) {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: headers,
+                body: formData
+            }).catch(err => {
+                throw new Error(`网络请求失败: ${err.message} (可能是跨域 CORS 问题)`);
+            });
 
-        function getGptImageSize(aspectRatio, imageQuality) {
-            const longestSideMap = { '1K': 1024, '2K': 2048, '4K': 4096 };
-            const longestSide = longestSideMap[imageQuality] || 1024;
-            const [ratioW, ratioH] = aspectRatio.split(':').map(Number);
-            if (!ratioW || !ratioH) return `${longestSide}x${longestSide}`;
-
-            if (ratioW >= ratioH) {
-                const height = Math.round(longestSide * ratioH / ratioW);
-                return `${longestSide}x${height}`;
+            if (!response.ok) {
+                const errData = await response.json().catch(() => ({}));
+                throw new Error(errData.error?.message || `API 错误: ${response.status}`);
             }
 
-            const width = Math.round(longestSide * ratioW / ratioH);
-            return `${width}x${longestSide}`;
+            return response.json();
+        }
+
+        function extractImageFromResponse(value) {
+            if (!value) return '';
+
+            if (typeof value === 'string') {
+                return extractImageFromText(value);
+            }
+
+            if (Array.isArray(value)) {
+                for (const item of value) {
+                    const found = extractImageFromResponse(item);
+                    if (found) return found;
+                }
+                return '';
+            }
+
+            if (typeof value === 'object') {
+                const directKeys = ['b64_json', 'base64', 'image', 'url', 'image_url'];
+                for (const key of directKeys) {
+                    const candidate = value[key];
+                    if (typeof candidate === 'string' && looksLikeImageData(candidate)) {
+                        return candidate.trim();
+                    }
+                    if (candidate && typeof candidate === 'object') {
+                        const found = extractImageFromResponse(candidate);
+                        if (found) return found;
+                    }
+                }
+
+                if (typeof value.data === 'string' && looksLikeImageData(value.data)) {
+                    return value.data.trim();
+                }
+                if (Array.isArray(value.data) || (value.data && typeof value.data === 'object')) {
+                    const found = extractImageFromResponse(value.data);
+                    if (found) return found;
+                }
+
+                for (const child of Object.values(value)) {
+                    const found = extractImageFromResponse(child);
+                    if (found) return found;
+                }
+            }
+
+            return '';
+        }
+
+        function extractImageFromText(text) {
+            const trimmed = (text || '').trim();
+            if (isImageUrl(trimmed) || trimmed.startsWith('data:image/')) return trimmed;
+
+            const dataUriMatch = trimmed.match(/data:image\/(?:png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=\s]+)/);
+            if (dataUriMatch) return dataUriMatch[0];
+
+            const urlMatch = trimmed.match(/https?:\/\/[^\s)"']+\.(?:png|jpg|jpeg|webp)(?:\?[^\s)"']*)?/);
+            if (urlMatch) return urlMatch[0];
+
+            if (trimmed.length > 1000) return trimmed;
+
+            return '';
+        }
+
+        function looksLikeImageData(value) {
+            const text = (value || '').trim();
+            return isImageUrl(text) || text.startsWith('data:image/') || text.length > 1000;
+        }
+
+        function isImageUrl(value) {
+            return /^https?:\/\//i.test((value || '').trim());
+        }
+
+        function normalizeBase64Image(value) {
+            if (!value || typeof value !== 'string') return '';
+            const text = value.trim();
+            const dataUriMatch = text.match(/data:image\/(?:png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=\s]+)/);
+            if (dataUriMatch) return dataUriMatch[1].replace(/\s/g, '');
+            return (text.includes(',') ? text.split(',').pop() : text).replace(/\s/g, '');
+        }
+
+        function getDataUriMimeType(value) {
+            const match = (value || '').match(/^data:(image\/[^;]+);base64,/);
+            return match ? match[1] : '';
+        }
+
+        function getGptImageSize(aspectRatio) {
+            const [ratioW, ratioH] = aspectRatio.split(':').map(Number);
+            if (!ratioW || !ratioH || ratioW === ratioH) return '1024x1024';
+            return ratioW > ratioH ? '1536x1024' : '1024x1536';
+        }
+
+        function base64ToBlob(base64, mimeType) {
+            const cleanBase64 = normalizeBase64Image(base64);
+            const binary = atob(cleanBase64);
+            const chunkSize = 1024;
+            const chunks = [];
+
+            for (let offset = 0; offset < binary.length; offset += chunkSize) {
+                const slice = binary.slice(offset, offset + chunkSize);
+                const bytes = new Uint8Array(slice.length);
+                for (let i = 0; i < slice.length; i++) {
+                    bytes[i] = slice.charCodeAt(i);
+                }
+                chunks.push(bytes);
+            }
+
+            return new Blob(chunks, { type: mimeType || 'image/jpeg' });
+        }
+
+        function mimeToExtension(mimeType) {
+            if (mimeType === 'image/png') return 'png';
+            if (mimeType === 'image/webp') return 'webp';
+            if (mimeType === 'image/gif') return 'gif';
+            return 'jpg';
         }
 
         async function imageUrlToBase64(url) {
@@ -1360,8 +1541,11 @@
             if (record.aspectRatio) document.getElementById('aspectRatioSelect').value = record.aspectRatio;
             if (record.imageQuality) document.getElementById('imageQualitySelect').value = record.imageQuality;
             if (record.model) {
-                document.getElementById('modelSelect').value = record.model;
-                updateModelBadge();
+                const model = normalizeImageModel(record.model);
+                if (modelOptionExists(model)) {
+                    document.getElementById('modelSelect').value = model;
+                    updateModelBadge();
+                }
             }
             if (record.thumbnail) {
                 showResult(record.thumbnail, true);
