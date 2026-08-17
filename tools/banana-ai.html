@@ -209,9 +209,9 @@
                     <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">模型 (Model)</label>
                     <div class="relative">
                         <select id="modelSelect" onchange="updateModelBadge()" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 text-sm text-gray-300 focus:border-yellow-400 outline-none font-mono appearance-none">
+                            <option value="gpt-image-2-c">GPT Image 2-C (参考图编辑)</option>
                             <option value="gemini-3-pro-image-preview">Gemini 3 Pro (高质量)</option>
                             <option value="gemini-3.1-flash-image-preview">Gemini 3.1 Flash (快速)</option>
-                            <option value="gpt-image-2">GPT Image 2 (参考图编辑)</option>
                         </select>
                         <i class="fas fa-chevron-down absolute right-3 top-3 text-xs text-gray-500 pointer-events-none"></i>
                     </div>
@@ -376,11 +376,11 @@
                 <div>
                     <label class="block text-xs text-gray-500 mb-1">API Base URL (Host)</label>
                     <div class="relative">
-                        <input type="text" id="apiHost" value="https://yunwu.ai" 
+                        <input type="text" id="apiHost" value="https://api.openlux.ai" 
                             class="w-full bg-gray-900 border border-gray-700 rounded p-2.5 pl-8 text-xs text-gray-300 font-mono focus:border-yellow-400 outline-none">
                         <i class="fas fa-globe absolute left-3 top-2.5 text-gray-600 text-xs"></i>
                     </div>
-                    <p class="text-[10px] text-gray-600 mt-1.5">输入 Base URL (如 https://yunwu.ai)。注意: 公开部署时请确保此 API 允许跨域 (CORS)。</p>
+                    <p class="text-[10px] text-gray-600 mt-1.5">OpenLux API 地址 (默认 https://api.openlux.ai)。公开部署时请确保允许跨域 (CORS)。</p>
                 </div>
                 
                 <!-- 危险区域 -->
@@ -566,8 +566,12 @@
 
     <script>
         // --- 状态管理 ---
-        const GPT_IMAGE_MODEL = 'gpt-image-2';
-        const LEGACY_GPT_IMAGE_MODELS = ['gpt-image-2-all'];
+        const DEFAULT_API_HOST = 'https://api.openlux.ai';
+        const DEFAULT_GPT_IMAGE_MODEL = 'gpt-image-2-c';
+        const LEGACY_MODEL_MAP = {
+            'gpt-image-2': DEFAULT_GPT_IMAGE_MODEL,
+            'gpt-image-2-all': DEFAULT_GPT_IMAGE_MODEL
+        };
 
         const state = {
             refImages: [],
@@ -609,8 +613,11 @@
 
         // --- UI 逻辑: 模型切换 ---
         function normalizeImageModel(model) {
-            if (LEGACY_GPT_IMAGE_MODELS.includes(model)) return GPT_IMAGE_MODEL;
-            return model || '';
+            return LEGACY_MODEL_MAP[model] || model || '';
+        }
+
+        function usesGptImageEndpoint(model) {
+            return (model || '').toLowerCase().startsWith('gpt-image');
         }
 
         function modelOptionExists(model) {
@@ -627,8 +634,8 @@
             const model = select.value;
             const badge = document.getElementById('modelBadge');
             const badgeShort = document.getElementById('modelBadgeShort');
-            if (model === GPT_IMAGE_MODEL) {
-                badge.textContent = 'GPT Image 2';
+            if (usesGptImageEndpoint(model)) {
+                badge.textContent = 'GPT Image 2-C';
                 badgeShort.textContent = 'GPT';
             } else if (model.includes('flash')) {
                 badge.textContent = 'Gemini 3.1 Flash';
@@ -656,7 +663,7 @@
                 localStorage.removeItem('nano_banana_autosave');
                 localStorage.removeItem('nano_banana_model');
                 document.getElementById('apiToken').value = '';
-                document.getElementById('apiHost').value = 'https://yunwu.ai';
+                document.getElementById('apiHost').value = DEFAULT_API_HOST;
                 state.refImages = [];
                 state.history = [];
                 state.saveFolderHandle = null;
@@ -837,10 +844,10 @@
                 const settings = { aspectRatio: aspectRatio, imageQuality: imageQuality, model: model };
                 let result;
 
-                if (model === GPT_IMAGE_MODEL) {
-                    result = await requestGptImageGeneration(host, key, prompt, settings);
+                if (usesGptImageEndpoint(model)) {
+                    result = await requestOpenLuxGptImageGeneration(host, key, prompt, settings);
                 } else {
-                    result = await requestGeminiImageGeneration(host, key, prompt, settings);
+                    result = await requestOpenLuxGeminiImageGeneration(host, key, prompt, settings);
                 }
 
                 showResult(result.displayUrl);
@@ -862,96 +869,63 @@
             }
         }
 
-        async function requestGeminiImageGeneration(host, key, prompt, settings) {
-            // 构造 URL
-            const url = `${host}/v1beta/models/${settings.model}:generateContent?key=${key}`;
-
-            // 构造 Payload
-            const parts = [{ text: prompt }];
-            if (state.refImages && state.refImages.length > 0) {
-                state.refImages.forEach(img => {
-                    parts.push({
-                        inline_data: { mime_type: img.mimeType, data: img.data }
-                    });
-                });
-            }
-
-            const payload = {
-                contents: [{ role: "user", parts: parts }],
-                generationConfig: {
-                    responseModalities: ["TEXT", "IMAGE"],
-                    imageConfig: {
-                        aspectRatio: settings.aspectRatio,
-                        imageSize: settings.imageQuality // 添加画质参数
-                    }
-                }
-            };
-
-            const data = await postJson(url, { 'Content-Type': 'application/json' }, payload);
-
-            // 解析结果
-            const contentParts = data.candidates?.[0]?.content?.parts || [];
-            const imagePart = contentParts.find(p => p.inline_data || p.inlineData);
-            const base64Img = normalizeBase64Image(imagePart?.inline_data?.data || imagePart?.inlineData?.data);
-
-            if (!base64Img) {
-                const textPart = contentParts.find(p => p.text);
-                throw new Error(textPart ? `模型返回文本: ${textPart.text.substring(0, 30)}...` : '未返回图片');
-            }
-
-            return {
-                displayUrl: `data:image/jpeg;base64,${base64Img}`,
-                historyImage: base64Img,
-                base64Img: base64Img,
-                imageSize: settings.imageQuality,
-                isUrl: false
-            };
+        function buildReferenceDataUris() {
+            return (state.refImages || []).map(img => `data:${img.mimeType};base64,${img.data}`);
         }
 
-        async function requestGptImageGeneration(host, key, prompt, settings) {
-            const imageSize = getGptImageSize(settings.aspectRatio);
-            const hasReferenceImages = state.refImages && state.refImages.length > 0;
-            const data = hasReferenceImages
-                ? await requestGptImageEdit(host, key, prompt, imageSize)
-                : await requestGptImageTextGeneration(host, key, prompt, imageSize);
-
-            return buildImageResultFromResponse(data, imageSize);
+        function appendGeminiImageHints(prompt, settings) {
+            const hints = [];
+            if (settings.aspectRatio) hints.push(`aspect ratio ${settings.aspectRatio}`);
+            if (settings.imageQuality) hints.push(`image quality ${settings.imageQuality}`);
+            if (!hints.length) return prompt;
+            return `${prompt}\n\n[Image settings: ${hints.join(', ')}]`;
         }
 
-        async function requestGptImageTextGeneration(host, key, prompt, imageSize) {
-            const url = normalizeImageEndpoint(host, 'generations');
+        async function requestOpenLuxGeminiImageGeneration(host, key, prompt, settings) {
+            const url = normalizeChatEndpoint(host);
+            const content = [{ type: 'text', text: appendGeminiImageHints(prompt, settings) }];
+            buildReferenceDataUris().forEach(refUrl => {
+                content.push({ type: 'image_url', image_url: { url: refUrl } });
+            });
+
             const payload = {
-                model: GPT_IMAGE_MODEL,
-                size: imageSize,
-                n: 1,
-                prompt: prompt
+                model: settings.model,
+                messages: [{ role: 'user', content: content }],
+                stream: false
             };
 
-            return postJson(url, {
+            const data = await postJson(url, {
                 'Accept': 'application/json',
                 'Authorization': `Bearer ${key}`,
                 'Content-Type': 'application/json'
             }, payload);
+
+            return buildImageResultFromResponse(data, settings.imageQuality);
         }
 
-        async function requestGptImageEdit(host, key, prompt, imageSize) {
-            const url = normalizeImageEndpoint(host, 'edits');
-            const formData = new FormData();
+        async function requestOpenLuxGptImageGeneration(host, key, prompt, settings) {
+            const url = normalizeImageEndpoint(host, 'generations');
+            const imageSize = getGptImageSize(settings.aspectRatio);
+            const payload = {
+                model: settings.model,
+                prompt: prompt,
+                n: 1,
+                size: imageSize,
+                response_format: 'url'
+            };
 
-            state.refImages.forEach((img, index) => {
-                const blob = base64ToBlob(img.data, img.mimeType);
-                formData.append('image', blob, `reference_${index + 1}.${mimeToExtension(img.mimeType)}`);
-            });
+            const referenceImages = buildReferenceDataUris();
+            if (referenceImages.length > 0) {
+                payload.image = referenceImages;
+            }
 
-            formData.append('prompt', prompt);
-            formData.append('model', GPT_IMAGE_MODEL);
-            formData.append('n', '1');
-            formData.append('size', imageSize);
-
-            return postFormData(url, {
+            const data = await postJson(url, {
                 'Accept': 'application/json',
-                'Authorization': `Bearer ${key}`
-            }, formData);
+                'Authorization': `Bearer ${key}`,
+                'Content-Type': 'application/json'
+            }, payload);
+
+            return buildImageResultFromResponse(data, imageSize);
         }
 
         async function buildImageResultFromResponse(data, imageSize) {
@@ -986,8 +960,32 @@
             };
         }
 
+        function normalizeChatEndpoint(host) {
+            let base = (host || DEFAULT_API_HOST).trim().replace(/\/+$/, '');
+            const knownSuffixes = [
+                '/v1/chat/completions',
+                '/chat/completions',
+                '/v1/images/generations',
+                '/images/generations',
+                '/v1/images/edits',
+                '/images/edits'
+            ];
+
+            for (const suffix of knownSuffixes) {
+                if (base.endsWith(suffix)) {
+                    base = base.slice(0, -suffix.length);
+                    break;
+                }
+            }
+
+            if (base.endsWith('/v1')) {
+                return `${base}/chat/completions`;
+            }
+            return `${base}/v1/chat/completions`;
+        }
+
         function normalizeImageEndpoint(host, route) {
-            let base = (host || 'https://yunwu.ai').trim().replace(/\/+$/, '');
+            let base = (host || DEFAULT_API_HOST).trim().replace(/\/+$/, '');
             const knownSuffixes = [
                 '/v1/images/generations',
                 '/v1/images/edits',
