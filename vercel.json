@@ -1,0 +1,19 @@
+{
+  "redirects": [
+    {
+      "source": "/ppts/amazon-ops-codex-claude-code-setup.html",
+      "destination": "https://course.brainyxia.com/slides/01-environment/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/ppts/ai-skills-amazon-ops-skill-pack.html",
+      "destination": "https://course.brainyxia.com/slides/02-skill-pack/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/ppts/build-custom-amazon-ops-skill.html",
+      "destination": "https://course.brainyxia.com/slides/03-custom-skill/index.html",
+      "permanent": false
+    }
+  ]
+}
