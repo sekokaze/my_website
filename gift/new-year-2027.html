@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>BrainyXia · 2027 跨年夜</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#040c22;color:#fff5dc;font:15px/1.5 "PingFang SC",sans-serif;text-align:center;--g:#ffda95}#sky,#fx,#stream{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;overflow:hidden}#sky{z-index:-1}#fx,#stream{z-index:2}header,nav,form,.row,footer{display:flex;align-items:center;justify-content:center;gap:10px}header{justify-content:space-between;padding:22px 5vw}strong{font: bold 22px Georgia}strong i{color:var(--g);font-size:26px}button,input,nav,.panel,form{border:1px solid #e9ddbe40;background:#061633c9;color:inherit;border-radius:30px;font:inherit}button,input{padding:11px 21px;min-width:0}button{cursor:pointer;transition:filter .25s}button:hover{border-color:var(--g);filter:brightness(1.14)}nav{padding:4px;gap:0}nav button{background:none;border-color:transparent;padding:8px 23px}.on,.gold{background:linear-gradient(115deg,#fff0bd,#eeb868);color:#32210e;font-weight:600;box-shadow:0 0 25px #ffbe5726}small,footer{font-size:12px;color:#d0d9ee;letter-spacing:1px}main{min-height:calc(100svh - 152px);display:grid;align-items:center;padding:15px 4vw}section{margin:auto;width:100%}[hidden]{display:none!important}.label{color:var(--g);letter-spacing:5px;font:13px Georgia,serif}.label:before,.label:after{content:"";display:inline-block;width:42px;height:1px;background:currentColor;vertical-align:middle;margin:0 15px;opacity:.6}#year{display:block;font:clamp(104px,14vw,216px)/1 Georgia,serif;margin:4px auto 0;background:linear-gradient(#fff9da 17%,#facf82 56%,#ac6d32 79%,#ffe69e 90%);background-clip:text;color:transparent;filter:drop-shadow(0 0 20px #fcac462e);padding:0;border:none;letter-spacing:-.04em}h1,h2,#line{font-family:"Songti SC",serif;letter-spacing:.14em}h1{font-size:clamp(24px,3vw,44px);margin:12px 0 24px}#clock{display:flex;justify-content:center;gap:clamp(14px,3vw,50px);margin:18px auto 24px;font-size:12px;color:#ded7c8}#clock b{display:block;font:clamp(36px,4vw,60px)/1.2 Georgia;color:white;font-variant-numeric:tabular-nums}#clock span{position:relative;min-width:1.5em}#clock span+span:before{content:"·";position:absolute;top:0;left:calc(clamp(14px,3vw,50px)*-.6);font:32px Georgia;color:var(--g)}#preview{color:var(--g);font-size:14px}form{max-width:610px;margin:clamp(36px,8vh,110px) auto 0;padding:6px;backdrop-filter:blur(14px);box-shadow:0 5px 25px #0005}form input{background:none;border:0;padding:10px 14px;width:24%}#wish{flex:1;border-left:1px solid #ffffff40;border-radius:0}input::placeholder{color:#b6bfd3}footer{padding:15px;flex-wrap:wrap}footer button{background:none;border:0;color:var(--g);padding:4px}#toast{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:12%;padding:10px 20px;background:#142344;border-radius:18px;width:max-content;max-width:90%;overflow-wrap:anywhere}#stream div{position:absolute;left:100%;white-space:nowrap;animation:fly 14s linear forwards;color:#ffebba;text-shadow:0 1px 6px black;background:#06163380;padding:5px 14px;border-radius:30px}@keyframes fly{to{transform:translateX(calc(-100vw - 100%))}}
+.panel{max-width:510px;margin:auto;padding:26px;background:linear-gradient(145deg,#13284bf5,#050f26f5);box-shadow:0 20px 90px #0005;border-radius:20px}#answers label{display:block;text-align:left;color:var(--g);font-size:14px;margin:10px 0}#answers input{display:block;margin-top:4px;width:100%;border-radius:9px;font-size:16px}#answers .row{margin-top:22px}.row{flex-wrap:wrap}#poster{width:min(405px,86vw,48vh);display:block;margin:0 auto 20px;box-shadow:0 20px 60px #0007;border-radius:12px}.reveal{animation:open 1s both}@keyframes open{from{transform:perspective(800px) rotateY(95deg) scale(.7);opacity:0}}#movie{margin:auto;background:#030a1cbc;max-width:960px;padding:25px 5%;border-block:14px solid #010611}#line{font-size:clamp(22px,3vw,44px);overflow-wrap:anywhere;letter-spacing:.05em;white-space:pre-wrap;color:#fff1c6;margin:auto;max-width:22em}#scene{min-height:40vh;display:grid;align-content:center;gap:20px;}@keyframes fade{0%,100%{opacity:0;transform:translateY(10px)}18%,88%{opacity:1;transform:none}}progress{width:100%;accent-color:var(--g);height:5px;margin:20px auto}#movie button{padding:9px 16px}
+@media(max-width:700px){header{padding:14px 4%;flex-wrap:wrap}strong{font-size:18px}nav{order:3;width:100%}nav button{flex:1;font-size:14px;padding:8px 0}main{min-height:calc(100svh - 195px)}#clock{text-shadow:0 2px 7px #000;background:#07153566;border-radius:18px;width:fit-content;padding:3px 12px}.label{font-size:11px;letter-spacing:3px}.label:before,.label:after{width:20px;margin:0 8px}#clock{gap:26px}#clock span+span:before{left:-15px}form{flex-wrap:wrap;border-radius:18px;gap:4px;margin-top:65px}form input{font-size:16px;width:30%;padding:9px}form button{width:100%}footer{gap:4px;font-size:11px}button{padding:10px 14px}.panel{padding:18px}#poster{width:min(78vw,43vh)}}
+</style>
+<canvas id=sky></canvas><canvas id=fx></canvas><div id=stream></div>
+<header><strong><i>✧</i> BrainyXia</strong><nav><button class=on>跨年烟花</button><button>卖家开运签</button><button>年度电影</button></nav><small id=now></small></header>
+<main>
+<section id=home><div class=label>HAPPY NEW YEAR</div><button id=year title="连点七次，解锁彩蛋">2027</button><h1 id=head>今夜，向新年许愿</h1>
+<div id=clock></div><button id=preview>▷　预演最后 10 秒</button>
+<form autocomplete="off"><input id=nick maxlength=16 placeholder=昵称 aria-label=昵称><input id=wish required maxlength=60 placeholder="写下新年愿望…" aria-label=愿望><button class=gold>✧　放飞烟花</button></form></section>
+<section hidden><canvas id=poster width=1080 height=1620></canvas><div class=row><button class=gold id=draw>抽一支开运签</button><button id=save hidden>保存海报 ↓</button></div></section>
+<section hidden><div class=panel id=editor><div class=label>MY YEAR IN FILM</div><h1>我的 2026</h1><div id=answers></div><div class=row><button id=example>观看示例</button><button class=gold id=start>生成电影 ▷</button></div></div>
+<div hidden id=movie><div class=label id=reel></div><div id=scene><small id=caption></small><div id=line></div></div><progress max=1 value=0></progress><div class=row><button id=pause>暂停</button><button id=replay>重播</button><button id=edit>重填</button></div></div></section>
+</main><footer><span id=scope></span><button id=toggle>弹幕 · 开</button><span>连点年份 7 次有惊喜</span></footer><div hidden id=toast role=status></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],el=id=>$('#'+id),ctx=id=>el(id).getContext('2d'),pi=Math.PI*2,R=Math.random;
+let W,H,particles=[],message='',until=0,view=0;
+function dot(c,x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,pi);c.fill()}
+function glow(c,x,y,r,color){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');dot(c,x,y,r,g)}
+function landscape(c,w,h){
+let seed=2027,r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),y=h*.81,g=c.createLinearGradient(0,0,0,h);
+['#020820','#081943','#204b83','#c88877','#102955','#02091d'].forEach((v,i)=>g.addColorStop([0,.43,.71,.81,.815,1][i],v));c.fillStyle=g;c.fillRect(0,0,w,h);
+for(let i=0;i<w*1.2;i++){let a=r()*w,b=r()*y;dot(c,a,b,r()*1.25,'rgba(255,238,197,'+r()+')');if(i%37==0){glow(c,a,b,9,'#ffdfa980');c.fillStyle='#ffedb6';c.fillRect(a-4,b,8,.6);c.fillRect(a,b-5,.6,10)}}
+function bloom(x,z,d,col){
+glow(c,x,z,d,col+'28');for(let j=0;j<165;j++){let angle=r()*pi,len=d*Math.sqrt(r())*(.82+r()*.22),dx=Math.cos(angle)*len,dy=Math.sin(angle)*len,drop=d*r()*.32;
+for(let k=0;k<55;k++){let t=.08+k/60;c.globalAlpha=r()*(.22+t*.85);dot(c,x+t*dx+r()*2,z+t*dy+drop*t*t*t,(.25+r()*.85)*Math.max(.7,d/180),j%4?col:'#fff9db')}
+}c.globalAlpha=1;glow(c,x,z,d*.18,'#ffb95caa');dot(c,x,z,2,'white')}
+let d=Math.min(w*.19,h*.28);bloom(w*.13,h*.32,d,'#ffc573');bloom(w*.87,h*.24,d*.83,'#ffcf84');bloom(w*.79,h*(w<700?.36:.46),d*.53,'#ff9275');bloom(w*.22,h*(w<700?.38:.51),d*.42,'#a8dfff');
+for(let layer=0;layer<3;layer++)for(let x=0;x<w;){let b=6+r()*w*.022,t=(.018+r()*.115)*(1-layer*.19)*h;c.fillStyle=['#33446a','#16284e','#061431'][layer];c.fillRect(x,y-t,b,t+1);for(let a=x+2;a<x+b-1;a+=4)for(let l=y-t+3;l<y;l+=5)if(r()<.33){c.fillStyle=r()<.6?'#ffc978aa':'#badeff88';c.fillRect(a,l,1.6,2)}x+=b+1}
+for(let x of [w*.135,w*.9]){let t=h*(x<w/2?.24:.18);c.fillStyle='#07122e';c.fillRect(x-3,y-t,6,t);c.fillRect(x-1,y-t*1.24,2,t*.3);for(let k of [.45,.8]){dot(c,x,y-t*k,t*.075,'#081530');c.fillStyle='#ffc875';c.fillRect(x-t*.075,y-t*k,t*.15,2)}glow(c,x,y-t*1.24,9,'#ff785e');dot(c,x,y-t*1.24,2,'white')}
+for(let i=0;i<w*4;i++){let a=r()*w,b=r();c.globalAlpha=r()*(1-b)*.8;c.fillStyle=Math.sin(a/w*26)>0?'#ffc374':'#729fe4';c.fillRect(a,y+b*h*.19,1+r()*13,1+b)}c.globalAlpha=1;
+}
+function resize(){W=innerWidth;H=innerHeight;let s=Math.min(2,devicePixelRatio);for(let id of ['sky','fx']){el(id).width=W*s;el(id).height=H*s;ctx(id).scale(s,s)}landscape(ctx('sky'),W,H)}
+resize();onresize=resize;
+function burst(x,y,n=100){let color=['#ffe2a0','#ffad76','#a4dbff','#ffadc0'][Math.floor(R()*4)];for(let i=0;i<n;i++){let a=R()*pi,v=R()*Math.min(W/95,6);particles.push({x,y,u:v*Math.cos(a),v:v*Math.sin(a),life:1,color:i%3?color:'#fff5c7'})}particles=particles.slice(-1800)}
+let party=0,next=0;
+function frame(t){let c=ctx('fx');c.clearRect(0,0,W,H);if(t>next){burst(W*(R()<.5?R()*.16:.84+R()*.16),H*(.19+R()*.44));next=t+(t<party?210:1700)}
+particles=particles.filter(p=>{c.globalAlpha=p.life;c.strokeStyle=p.color;c.lineWidth=1.55;c.beginPath();c.moveTo(p.x,p.y);p.x+=p.u;p.y+=p.v;p.v=p.v*.986+.035;p.u*=.986;c.lineTo(p.x+p.u,p.y+p.v);c.stroke();return (p.life-=.012)>0});c.globalAlpha=1;
+if(t<until&&view===0){let size=Math.min(36,W/16);c.font='bold '+size+'px serif';let rows=[''];for(let char of message){if(c.measureText(rows.at(-1)+char).width>W*.85)rows.push('');rows[rows.length-1]+=char}
+c.save();c.globalAlpha=Math.min(1,(until-t)/600);glow(c,W/2,H*.45,Math.max(W*.6,H*.5),'#010819ff');let veil=c.createLinearGradient(0,H*.45-(rows.length+2)*size,0,H*.45+(rows.length+2)*size);veil.addColorStop(0,'transparent');veil.addColorStop(.24,'#030b21f0');veil.addColorStop(.76,'#030b21f0');veil.addColorStop(1,'transparent');c.fillStyle=veil;c.fillRect(0,0,W,H);
+let phase=(4000-until+t)/1000;
+for(let i=0;i<150;i++){let a=pi*i/150,r=(.38+.13*Math.sin(i*7+phase))*W;dot(c,W/2+r*Math.cos(a),H*.45+(rows.length+1)*size*.9*Math.sin(a)+Math.cos(phase*3+i)*9,.9+.7*Math.sin(i+phase*5),'#ffd479')}c.shadowBlur=14;c.shadowColor='#ffac3a';c.fillStyle='#ffdf95';c.textAlign='center';rows.forEach((v,i)=>c.fillText(v,W/2,H*.45+(i-(rows.length-1)/2)*size*1.42+size*.35));c.restore()}
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+let channel,dan=true,count=0,timer,sim=0,last=-1;
+function toast(v){el('toast').textContent=v;el('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>el('toast').hidden=true,2600)}
+function show(v){message=v;until=performance.now()+4000;burst(W*.5,H*.41,270);if(!dan)return;let node=document.createElement('div');node.textContent=v;node.style.top=(W<700?16:10)+count++%5*7+'%';el('stream').append(node);node.onanimationend=()=>node.remove();if(el('stream').childElementCount>12)el('stream').firstChild.remove()}
+try{channel=new BroadcastChannel('BrainyXiaNY2027');channel.onmessage=e=>{if(dan&&typeof e.data==='string'&&e.data.length<=90)show(e.data)}}catch{}
+el('scope').textContent=channel?'仅本机 · 同浏览器愿望联动':'仅当前页面';
+el('toggle').onclick=()=>{dan=!dan;el('stream').replaceChildren();el('toggle').textContent='弹幕 · '+(dan?'开':'关')};
+$('form').onsubmit=e=>{e.preventDefault();let v=el('wish').value.trim();if(!v)return toast('先写下一个愿望吧');v=(el('nick').value.trim()||'追星人')+' ✦ '+v;show(v);channel?.postMessage(v);el('wish').value=''};
+let clicks=0;el('year').onclick=()=>{if(++clicks%7===0){el('toast').hidden=true;show('隐藏彩蛋 ✦ 订单爆满，周末照休！');party=performance.now()+7000}else toast('✦ '+clicks%7+' / 7')};
+const target=Date.parse('2027-01-01T00:00:00+08:00'),pad=n=>String(n).padStart(2,'0');
+function tick(){let now=Date.now(),sec=Math.max(0,Math.ceil(((sim||target)-now)/1000));el('now').textContent='北京时间 '+new Date(now+28800000).toISOString().slice(11,19);
+if(sec===last)return;last=sec;
+el('head').textContent=sec?(sec<=10?'一起倒数，迎接新年':'今夜，向新年许愿'):'新年快乐，万事胜意';
+el('clock').innerHTML=sec?[Math.floor(sec/86400),Math.floor(sec/3600)%24,Math.floor(sec/60)%60,sec%60].map((v,i)=>'<span><b>'+pad(v)+'</b>'+'天时分秒'[i]+'</span>').join(''):'✦　H A P P Y　2 0 2 7　✦';
+if(sec<=10){burst(W/2,H*.35);if(!sec)party=performance.now()+12000}}
+setInterval(tick,150);tick();el('preview').onclick=()=>{sim=sim?0:Date.now()+10000;party=0;last=-1;tick();el('preview').textContent=sim?'↶　退出预演':'▷　预演最后 10 秒'};
+const fortunes=[
+['自然单来','广告下班，订单还在打卡。','翻翻搜索词，把真正出单的词写进标题。'],
+['库库有余','仓租瘦了，钱包终于长肉了。','盘一次库龄，给老库存安排一场毕业礼。'],
+['旺季不慌','船没晚点，你也没熬夜。','为补货预留一周缓冲，也给自己留个周末。'],
+['转化开花','买家看完第二张图，就去找购物车了。','把客服最常回答的问题，画在第二张图上。'],
+['选品有光','你在一星里，捡到一颗新品的种子。','挑三条重复差评，看看能改掉哪个小麻烦。'],
+['流量敲门','长尾词不长，后劲倒是很长。','试试把使用场景写得再具体一点。'],
+['利润回春','算完所有费用，嘴角还在上扬。','把退货、仓储和折扣也请进利润表。'],
+['退货退散','尺码表讲清楚了，客服终于喝上热茶。','给尺寸图加个熟悉的实物作参照。'],
+['爆款有伴','主力款请了假，第二款接住了。','从常被一起购买的商品里找点灵感。'],
+['包裹轻盈','纸箱收了收腰，运费松了一口气。','拿尺子量一量，看看哪一寸空气最贵。'],
+['预算听话','今天的广告费，终于知道回家的路。','看一次搜索词报告，排除明显无关的词。'],
+['准时收工','后台没有红点，晚饭还冒着热气。','把每天重复的那一步，交给一个小模板。']];
+let pick=-1;
+function poster(){let c=ctx('poster');landscape(c,1080,1620);c.fillStyle='#020b22bb';c.fillRect(110,255,860,880);c.strokeStyle='#edc980';c.lineWidth=3;c.strokeRect(38,38,1004,1544);c.lineWidth=1;c.strokeRect(52,52,976,1516);c.strokeRect(125,270,830,850);
+function print(v,y,size,font='Songti SC',color='#ffdc99'){c.font='bold '+size+'px "'+font+'",serif';c.textAlign='center';c.fillStyle=color;c.fillText(v,540,y,760)}
+print('✧   BrainyXia   ✧',158,52,'Georgia');print('跨 境 卖 家   ·   2 0 2 7',405,36);
+let [a,b,d]=fortunes[pick]||['新年开运签','给忙了一年的你，抽一份好彩头。',''];print(pick<0?'✦':'第 '+pad(pick+1)+' 签',530,46);print(a,730,135);print(b,855,43,'Songti SC','#fff5dc');print('───   ✦   ───',952,32);print(d||'轻触下方按钮揭晓',1035,34,'PingFang SC','#fff5dc');print('愿 每 一 次 出 海，都 有 回 响',1495,38)}
+poster();el('draw').onclick=()=>{let i;do i=Math.floor(R()*fortunes.length);while(i===pick);pick=i;poster();el('poster').classList.remove('reveal');void el('poster').offsetWidth;el('poster').classList.add('reveal');el('draw').textContent='再抽一次';el('save').hidden=false;burst(W/2,H*.32,160)};
+el('save').onclick=()=>{let a=document.createElement('a');a.href=el('poster').toDataURL();a.download='BrainyXia-2027-'+fortunes[pick][0]+'.png';a.click()};
+const questions=['最开心的一刻','第一次突破自己','最想感谢的人或事','我的年度关键词','2027 想实现的目标'],demo=['在海边等到一场粉色的落日','第一次用英语，谈下了自己的订单','谢谢那个陪我打包到凌晨的你','敢试','把周末留给家人，去看一次极光'];
+let fields=questions.map((v,i)=>{let l=document.createElement('label'),a=document.createElement('input');l.textContent=pad(i+1)+'　'+v;a.autocomplete="off";a.placeholder=demo[i];a.maxLength=i===3?16:80;l.append(a);el('answers').append(l);return a});
+let scenes=[],idx=0,anim,paused=false;
+function play(i){anim?.cancel();idx=i;paused=false;el('pause').disabled=false;el('pause').textContent='暂停';el('caption').textContent=scenes[i][0];el('line').textContent=scenes[i][1];el('reel').textContent='2026　/　'+pad(i+1)+' − '+pad(scenes.length);
+let node=el('scene');anim=node.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)',offset:.17},{opacity:1,offset:.92},{opacity:.75}],{duration:4500,fill:'both'});anim.effect.updateTiming({duration:Math.max(4500,scenes[i][1].length*220)});anim.onfinish=()=>{if(i+1<scenes.length)play(i+1);else{anim.cancel();node.style.animation='none';el('pause').disabled=true;$('progress').value=1;party=performance.now()+4000}}}
+setInterval(()=>{if(anim?.playState==='running')$('progress').value=(idx+anim.effect.getComputedTiming().progress)/scenes.length},100);
+function film(values){scenes=[['BRAINYXIA　呈献','我的 2026 · '+values[3]],...questions.map((q,i)=>[q,values[i]]),['写给 2027 的自己','带着「'+values[3]+'」，继续出发。']];el('editor').hidden=true;el('movie').hidden=false;play(0);scrollTo(0,0)}
+el('example').onclick=()=>film(demo);el('start').onclick=()=>{let a=fields.find(a=>!a.value.trim());if(a){a.focus();return toast('还有一幕等你来写')}film(fields.map(a=>a.value.trim()))};
+el('pause').onclick=()=>{paused=!paused;paused?anim.pause():anim.play();el('pause').textContent=paused?'继续':'暂停'};
+el('replay').onclick=()=>play(0);el('edit').onclick=()=>{anim.cancel();el('editor').hidden=false;el('movie').hidden=true};
+all('nav button').forEach((b,i)=>b.onclick=()=>{if(i!==view&&view===2&&anim?.playState==='running')el('pause').click();view=i;all('section').forEach((s,j)=>s.hidden=i!==j);all('nav button').forEach((a,j)=>a.classList.toggle('on',i===j));el('stream').hidden=!!i;if(i)el('stream').replaceChildren();el('toggle').hidden=!!i;$('footer span:last-child').hidden=!!i;el('poster').classList.remove('reveal');scrollTo(0,0)});
+</script></html>
