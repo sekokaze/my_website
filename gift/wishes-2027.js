@@ -22,6 +22,7 @@
   // Stagger catch-up so twelve messages don't occupy five lanes at once.
   const backlog=[];
   let drainTimer;
+  window.presets2027?.setBusyCheck(()=>button.disabled||backlog.length>0||!!drainTimer);
   function drain(){
     if(!backlog.length){drainTimer=null;return}
     if(!active()){backlog.length=0;drainTimer=null;return}
@@ -43,6 +44,7 @@
     e.preventDefault();
     const nickname=el('nick').value.trim()||'追星人', blessing=el('wish').value.trim();
     if(!blessing||button.disabled)return toast('请先写下愿望');
+    window.presets2027?.yieldToHuman();
     const publish=consent.checked;
     consent.checked=false;
     label();
