@@ -9,7 +9,9 @@
 <main>
 <section id=home><div class=label>HAPPY NEW YEAR</div><button id=year title="连点七次，解锁彩蛋">2027</button><h1 id=head>今夜，向新年许愿</h1>
 <div id=clock></div><button id=preview>▷　预演最后 10 秒</button>
-<form autocomplete="off"><input id=nick maxlength=16 placeholder=昵称 aria-label=昵称><input id=wish required maxlength=60 placeholder="写下新年愿望…" aria-label=愿望><button class=gold>✧　放飞烟花</button></form></section>
+<form autocomplete="off"><input id=nick maxlength=16 placeholder=昵称 aria-label=昵称><input id=wish required maxlength=60 placeholder="写下新年愿望…" aria-label=愿望><button class=gold>✧　仅本机放飞</button></form>
+<label style="display:block;margin:12px auto 0;font-size:13px;color:#ffda95"><input type=checkbox id=publish autocomplete=off> 本次公开发送</label>
+<div style="font-size:12px;color:#d0d9ee">勾选后昵称和祝福将向所有人公开，由 Supabase 长期保存。<br>请勿填写隐私信息。默认仅本机，电影内容不上传。</div></section>
 <section hidden><canvas id=poster width=1080 height=1620></canvas><div class=row><button class=gold id=draw>抽一支开运签</button><button id=save hidden>保存海报 ↓</button></div></section>
 <section hidden><div class=panel id=editor><div class=label>MY YEAR IN FILM</div><h1>我的 2026</h1><div id=answers></div><div class=row><button id=example>观看示例</button><button class=gold id=start>生成电影 ▷</button></div></div>
 <div hidden id=movie><div class=label id=reel></div><div id=scene><small id=caption></small><div id=line></div></div><progress max=1 value=0></progress><div class=row><button id=pause>暂停</button><button id=replay>重播</button><button id=edit>重填</button></div></div></section>
@@ -45,13 +47,10 @@ let phase=(4000-until+t)/1000;
 for(let i=0;i<150;i++){let a=pi*i/150,r=(.38+.13*Math.sin(i*7+phase))*W;dot(c,W/2+r*Math.cos(a),H*.45+(rows.length+1)*size*.9*Math.sin(a)+Math.cos(phase*3+i)*9,.9+.7*Math.sin(i+phase*5),'#ffd479')}c.shadowBlur=14;c.shadowColor='#ffac3a';c.fillStyle='#ffdf95';c.textAlign='center';rows.forEach((v,i)=>c.fillText(v,W/2,H*.45+(i-(rows.length-1)/2)*size*1.42+size*.35));c.restore()}
 requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-let channel,dan=true,count=0,timer,sim=0,last=-1;
+let dan=true,count=0,timer,sim=0,last=-1;
 function toast(v){el('toast').textContent=v;el('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>el('toast').hidden=true,2600)}
-function show(v){message=v;until=performance.now()+4000;burst(W*.5,H*.41,270);if(!dan)return;let node=document.createElement('div');node.textContent=v;node.style.top=(W<700?16:10)+count++%5*7+'%';el('stream').append(node);node.onanimationend=()=>node.remove();if(el('stream').childElementCount>12)el('stream').firstChild.remove()}
-try{channel=new BroadcastChannel('BrainyXiaNY2027');channel.onmessage=e=>{if(dan&&typeof e.data==='string'&&e.data.length<=90)show(e.data)}}catch{}
-el('scope').textContent=channel?'仅本机 · 同浏览器愿望联动':'仅当前页面';
+function show(v,own=true){if(own){message=v;until=performance.now()+4000;burst(W*.5,H*.41,270)}if(!dan)return;let node=document.createElement('div');node.textContent=v;node.style.top=(W<700?16:10)+count++%5*7+'%';el('stream').append(node);node.onanimationend=()=>node.remove();if(el('stream').childElementCount>12)el('stream').firstChild.remove()}
 el('toggle').onclick=()=>{dan=!dan;el('stream').replaceChildren();el('toggle').textContent='弹幕 · '+(dan?'开':'关')};
-$('form').onsubmit=e=>{e.preventDefault();let v=el('wish').value.trim();if(!v)return toast('先写下一个愿望吧');v=(el('nick').value.trim()||'追星人')+' ✦ '+v;show(v);channel?.postMessage(v);el('wish').value=''};
 let clicks=0;el('year').onclick=()=>{if(++clicks%7===0){el('toast').hidden=true;show('隐藏彩蛋 ✦ 订单爆满，周末照休！');party=performance.now()+7000}else toast('✦ '+clicks%7+' / 7')};
 const target=Date.parse('2027-01-01T00:00:00+08:00'),pad=n=>String(n).padStart(2,'0');
 function tick(){let now=Date.now(),sec=Math.max(0,Math.ceil(((sim||target)-now)/1000));el('now').textContent='北京时间 '+new Date(now+28800000).toISOString().slice(11,19);
@@ -91,4 +90,4 @@ el('example').onclick=()=>film(demo);el('start').onclick=()=>{let a=fields.find(
 el('pause').onclick=()=>{paused=!paused;paused?anim.pause():anim.play();el('pause').textContent=paused?'继续':'暂停'};
 el('replay').onclick=()=>play(0);el('edit').onclick=()=>{anim.cancel();el('editor').hidden=false;el('movie').hidden=true};
 all('nav button').forEach((b,i)=>b.onclick=()=>{if(i!==view&&view===2&&anim?.playState==='running')el('pause').click();view=i;all('section').forEach((s,j)=>s.hidden=i!==j);all('nav button').forEach((a,j)=>a.classList.toggle('on',i===j));el('stream').hidden=!!i;if(i)el('stream').replaceChildren();el('toggle').hidden=!!i;$('footer span:last-child').hidden=!!i;el('poster').classList.remove('reveal');scrollTo(0,0)});
-</script></html>
+</script><script src="wishes-2027.js"></script></html>
