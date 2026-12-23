@@ -6,9 +6,24 @@
 #stream .preset{color:#c8e9f2;background:#081e39bb;font-size:14px}
 #stream .preset span{display:inline-block;margin-right:9px;border:1px solid #8ddacf99;border-radius:10px;padding:0 6px;color:#9ce7dc;font-size:12px}
 #stream .final-count{left:50%;transform:translateX(-50%);animation:none;font-size:min(14px,3.5vw)}
+
+@media(max-width:980px){header{flex-wrap:wrap}nav{order:3;width:100%}nav button{flex:1;padding:9px 0;font-size:clamp(12px,3.5vw,15px)}}
+#arcade{max-width:840px}
+#games{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:25px 0}
+#games button{margin:0;padding:25px 4px;color:var(--g);font-size:18px}
+#games span,#games small{display:block}
+#games span{font-size:38px;margin-bottom:8px}
+#games small{margin-top:6px}
+@media(max-width:660px){#games{grid-template-columns:1fr 1fr;gap:10px}#games button{font-size:15px;padding:14px 0}#games span{font-size:29px}}
+body:has(dialog[open]){overflow:hidden}
+#player{background:#061633;color:var(--g);border:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden}
+#player[open]{display:flex;flex-direction:column}
+#player div{display:flex;align-items:center;justify-content:space-between;padding:5px 2%;font-size:14px}
+#player button{padding:8px 10px}
+#player iframe{border:0;width:100%;flex:1;min-height:0}
 </style>
 <canvas id=sky></canvas><canvas id=fx></canvas><div id=stream></div>
-<header><strong><i>✧</i> BrainyXia</strong><nav><button class=on>跨年烟花</button><button>卖家开运签</button><button>年度电影</button></nav><small id=now></small></header>
+<header><strong><i>✧</i> BrainyXia</strong><nav><button class=on>跨年烟花</button><button>卖家开运签</button><button>年度电影</button><button>跨年游戏厅</button></nav><small id=now></small></header>
 <main>
 <section id=home><div class=label>HAPPY NEW YEAR</div><button id=year title="连点七次，解锁彩蛋">2027</button><h1 id=head>今夜，向新年许愿</h1>
 <div id=clock></div><button id=preview>▷　预演最后 10 秒</button>
@@ -18,6 +33,15 @@
 <section hidden><canvas id=poster width=1080 height=1620></canvas><div class=row><button class=gold id=draw>抽一支开运签</button><button id=save hidden>保存海报 ↓</button></div></section>
 <section hidden><div class=panel id=editor><div class=label>MY YEAR IN FILM</div><h1>我的 2026</h1><div id=answers></div><div class=row><button id=example>观看示例</button><button class=gold id=start>生成电影 ▷</button></div></div>
 <div hidden id=movie><div class=label id=reel></div><div id=scene><small id=caption></small><div id=line></div></div><progress max=1 value=0></progress><div class=row><button id=pause>暂停</button><button id=replay>重播</button><button id=edit>重填</button></div></div></section>
+<section hidden id=arcade><div class=label>NEW YEAR ARCADE</div><h1>跨年游戏厅</h1>
+<div id=games><button class=panel data-game="the-acos-reflex.html"><span aria-hidden=true>🎯</span><b>广告竞价大挑战</b><small>判断广告去留</small></button>
+<button class=panel data-game="logistics-snake.html"><span aria-hidden=true>🐍</span><b>FBA补货惊魂</b><small>滑动规划补货路线</small></button>
+<button class=panel data-game="amazing-tycoon.html"><span aria-hidden=true>💰</span><b>姐夫模拟器</b><small>点击经营店铺</small></button>
+<button class=panel data-game="hijacker-hunter.html"><span aria-hidden=true>🔍</span><b>跟卖连连看</b><small>翻牌配对清跟卖</small></button>
+<button class=panel data-game="inventory-breakout.html"><span aria-hidden=true>🧱</span><b>清库存打砖块</b><small>移动挡板消库存</small></button>
+<button class=panel data-game="amazing-monopoly.html"><span aria-hidden=true>🎲</span><b>Amazing大富翁</b><small>掷骰开启爆单路</small></button>
+</div><button id=backHome>← 返回跨年页</button></section>
+<dialog id=player aria-labelledby=gameName><div><button id=lobby>‹ 游戏厅</button><b id=gameName></b><button id=reload>重新加载</button></div></dialog>
 </main><footer><span id=scope></span><button id=toggle>弹幕 · 开</button><span>连点年份 7 次有惊喜</span></footer><div hidden id=toast role=status></div>
 <script>
 'use strict';
@@ -92,5 +116,29 @@ function film(values){scenes=[['BRAINYXIA　呈献','我的 2026 · '+values[3]]
 el('example').onclick=()=>film(demo);el('start').onclick=()=>{let a=fields.find(a=>!a.value.trim());if(a){a.focus();return toast('还有一幕等你来写')}film(fields.map(a=>a.value.trim()))};
 el('pause').onclick=()=>{paused=!paused;paused?anim.pause():anim.play();el('pause').textContent=paused?'继续':'暂停'};
 el('replay').onclick=()=>play(0);el('edit').onclick=()=>{anim.cancel();el('editor').hidden=false;el('movie').hidden=true};
+const player=el('player');
+function loadGame(card){
+  const frame=document.createElement('iframe');
+  frame.title=el('gameName').textContent=card.querySelector('b').textContent;
+  frame.src='../games/'+card.dataset.game;
+  player.querySelector('iframe')?.remove();
+  frame.onload=()=>{
+    // Leave room for the original board heading and the arcade toolbar.
+    const board=frame.contentDocument?.querySelector('.board-grid');
+    if(board)board.style.maxWidth='min(800px, 100vh - 80px)';
+    frame.contentWindow.addEventListener('keydown',e=>{
+      if(e.key==='Escape')player.close();
+    });
+  };
+  player.append(frame);
+  el('reload').onclick=()=>loadGame(card);
+}
+all('#games button').forEach(card=>card.onclick=()=>{
+  player.showModal();
+  loadGame(card);
+});
+player.onclose=()=>player.querySelector('iframe')?.remove();
+el('lobby').onclick=()=>player.close();
+el('backHome').onclick=()=>$('nav button').click();
 all('nav button').forEach((b,i)=>b.onclick=()=>{if(i!==view&&view===2&&anim?.playState==='running')el('pause').click();view=i;all('section').forEach((s,j)=>s.hidden=i!==j);all('nav button').forEach((a,j)=>a.classList.toggle('on',i===j));el('stream').hidden=!!i;if(i)el('stream').replaceChildren();el('toggle').hidden=!!i;$('footer span:last-child').hidden=!!i;el('poster').classList.remove('reveal');scrollTo(0,0)});
 </script><script src="presets-2027.js"></script><script src="wishes-2027.js"></script></html>
