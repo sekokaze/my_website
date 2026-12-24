@@ -184,9 +184,10 @@
             <i class="fa-solid fa-brain text-cyan-400 text-2xl animate-pulse"></i>
             <span class="font-tech text-2xl font-bold tracking-wider text-white">Brainyxia</span>
         </div>
-        <div class="hidden md:flex gap-8 text-sm text-gray-400 items-center">
+        <div class="hidden md:flex gap-4 lg:gap-8 text-sm text-gray-400 items-center">
             <a href="index.html" class="hover:text-cyan-400 transition-colors">首页</a>
             <a href="tools.html" class="text-cyan-400 font-semibold">工具箱</a>
+            <a href="about.html" class="hover:text-cyan-400 transition-colors">关于我们</a>
             <a href="#" class="hover:text-cyan-400 transition-colors">API文档</a>
             <a href="#" class="hover:text-cyan-400 transition-colors">登录</a>
             <div class="relative group">
@@ -205,18 +206,19 @@
                 </div>
             </div>
         </div>
-        <button class="md:hidden text-white text-2xl" onclick="toggleMobileMenu()">
+        <button aria-label="打开菜单" class="md:hidden text-white text-2xl" onclick="toggleMobileMenu()">
             <i class="fa-solid fa-bars"></i>
         </button>
     </nav>
 
     <!-- 移动端菜单 -->
-    <div id="mobile-menu" class="fixed inset-0 bg-black/95 backdrop-blur-md z-40 hidden flex-col items-center justify-center gap-8 md:hidden">
-        <button onclick="toggleMobileMenu()" class="absolute top-6 right-6 text-white text-3xl">
+    <div id="mobile-menu" class="fixed inset-0 bg-black/95 backdrop-blur-md z-[60] hidden flex-col items-center justify-center gap-5 overflow-y-auto md:hidden">
+        <button aria-label="关闭菜单" onclick="toggleMobileMenu()" class="absolute top-6 right-6 text-white text-3xl">
             <i class="fa-solid fa-times"></i>
         </button>
         <a href="index.html" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">首页</a>
         <a href="tools.html" class="text-2xl text-cyan-400 font-semibold" onclick="toggleMobileMenu()">工具箱</a>
+        <a href="about.html" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">关于我们</a>
         <a href="#" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">API文档</a>
         <a href="#" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">登录</a>
         <div class="flex flex-col items-center gap-4 mt-4">

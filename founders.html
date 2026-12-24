@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>头脑风暴 · 认识四位伙伴 | Brainyxia</title>
+<meta name="description" content="头脑风暴四人分工设想，懒人哥、老马、Richard老冯和奋进哥Oliver，从内容、产品、运营和技术四个角度看同一份广告报告。">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d17;color:#f6f8ff;font:16px/1.8 system-ui,"PingFang SC",sans-serif}
+a{color:inherit;text-decoration:none}
+a:hover,summary:hover,[aria-current]{color:#53ebff}
+:focus-visible{outline:3px solid #61edff;outline-offset:4px}
+header,footer{border-bottom:1px solid #ffffff1c;background:#090b14}
+nav,footer div,.brand,.links,.actions,.section-head,.panel-head{display:flex;align-items:center;justify-content:space-between;gap:24px}
+nav{padding:0 32px;height:80px;font-size:14px;color:#bcc4d7}
+.brand{font:bold 24px Arial;letter-spacing:1px;color:white;gap:10px}
+.brand svg{width:28px;fill:#22d3ee}
+main,footer div{width:min(1120px,88%);margin:auto}
+.hero{position:relative;display:grid;grid-template-columns:55% 45%;align-items:center;padding:76px 0 84px}
+.art{position:absolute;right:-6%;width:56%;aspect-ratio:1;pointer-events:none;background:radial-gradient(ellipse,#3151a638,transparent 67%)}
+canvas{width:100%;height:100%}
+.copy{position:relative}
+small,.label{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:2px;color:#50e5fa}
+small:before{content:"";display:inline-block;width:26px;height:2px;vertical-align:middle;background:currentColor;margin-right:12px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(54px,5.6vw,82px);line-height:1.27;margin:22px 0}
+h1 span{display:block;font-size:.57em;letter-spacing:.015em;background:linear-gradient(100deg,#4deafa,#989bff 65%,#dc99ff);background-clip:text;color:transparent;margin-top:9px}
+p{color:#b4bed2}
+.copy p{max-width:540px;font-size:18px}
+.actions{margin-top:34px;justify-content:flex-start;gap:14px}
+.actions a{padding:11px 23px;border:1px solid #394254;border-radius:6px;font-size:15px;font-weight:600}
+.actions a:first-child{background:#40def3;color:#041622;border-color:transparent;box-shadow:0 0 26px #22d3ee26}
+.actions a:hover,.resource:hover{border-color:#58edff;transform:translateY(-2px)}
+section{border-top:1px solid #ffffff20;padding:52px 0}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.35;margin:10px 0 12px}
+.badge{border:1px solid #ae95ff66;background:#9672ff12;color:#ccbaff;border-radius:30px;font-size:13px;padding:3px 14px;white-space:nowrap}
+.panel,.resource{background:linear-gradient(120deg,#141b2b,#101320);border:1px solid #29344a;border-radius:16px}
+.panel{margin:28px 0 16px;display:grid;grid-template-columns:1.1fr 1fr;overflow:hidden}
+.panel-head{padding:18px 26px;font-size:14px;color:#bfc9dc;border-bottom:1px solid #ffffff17}
+.panel-head span{color:#96a3bc;font-size:12px}
+.panel button{font:inherit;text-align:left;color:inherit;cursor:pointer;background:none;border:0;display:flex;align-items:center;justify-content:space-between;width:100%;padding:18px 26px;border-left:3px solid transparent}
+.panel button[aria-pressed=true],.panel button:hover{background:#20dbff0d;color:#68ebff;border-color:currentColor}
+.panel button:focus-visible{outline-offset:-4px}
+.panel button span{font-size:13px;color:#bac7de}
+.review{padding:28px 32px;background:linear-gradient(125deg,#18263b,#1c1832);border-left:1px solid #ffffff14}
+h3{font-size:21px;margin:8px 0}
+.review p{font-size:15px}
+.review b{color:#d0bfff}
+.note{font-size:14px;color:#9caac4}
+.resources{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px}
+.resource{padding:26px 30px;transition:.2s}
+.resource strong{font-size:21px}
+.resource span.arrow{float:right;color:#55eaff;font-size:24px}
+.resource p{margin-top:8px;font-size:15px}
+footer{border-top:1px solid #ffffff17;color:#a6b1c8;font-size:14px}
+footer div{padding:26px 0}
+
+/* Founder Avatar Card Enhancements */
+.people article{padding:24px 26px}
+.person-head{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #53ebff88;box-shadow:0 0 18px #22d3ee33;flex-shrink:0;background:#101524}
+.people article:nth-child(2) .avatar,.people article:nth-child(3) .avatar{border-color:#ae95ff88;box-shadow:0 0 18px #9672ff33}
+.person-meta{min-width:0}
+.people h3{font-size:23px;display:flex;align-items:center;gap:10px;margin:0;flex-wrap:wrap;line-height:1.3}
+.people h3 b,.copy b,.panel button{white-space:nowrap}
+.people h3 em{font:500 14px system-ui;color:#65e8f9}
+.people article:nth-child(2) em,.people article:nth-child(3) em{color:#beafff}
+.mp-tag{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px;border-radius:99px;font-size:12px;background:#22d3ee14;border:1px solid #22d3ee44;color:#8beeff;cursor:pointer;transition:.15s}
+.mp-tag:hover{background:#22d3ee28;border-color:#53ebff}
+.mp-tag.muted{cursor:default;background:#ffffff0a;border-color:#ffffff1e;color:#94a3b8}
+.people .resource:hover{transform:none;border-color:#3b4b6b}
+.people p{font-size:15px;margin-top:4px}
+.copy b{font-weight:inherit}
+
+@media(max-width:850px){
+.hero{padding:52px 0}.copy p{font-size:16px}.actions a{padding:10px 15px}
+.panel{grid-template-columns:1fr}.review{border:0}.resources{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+nav{padding:14px 6%;height:auto;align-items:start;flex-direction:column;gap:12px}
+.links{width:100%;gap:8px}.brand{font-size:21px}
+.hero{display:flex;flex-direction:column;align-items:start;padding:44px 0 0}
+.art{position:relative;width:min(100%,380px);align-self:center;right:auto;margin:-10px 0 -8px}
+h1{font-size:clamp(44px,13vw,62px);margin:16px 0}
+.actions{margin-top:22px;gap:10px}.actions a{font-size:14px;padding:10px 14px}
+section{padding:34px 0}.section-head{align-items:start;flex-direction:column;gap:0;margin-bottom:12px}
+.panel button,.panel-head{padding:15px 14px;font-size:14px}.panel button span{font-size:12px}
+.review,.resource{padding:20px}.review{min-height:232px}
+.people article{padding:18px}.avatar{width:54px;height:54px}
+}
+@media(max-width:480px){
+.people h3{flex-direction:column;align-items:flex-start;gap:2px}
+.review h3{font-size:18px;text-wrap:balance}
+}
+.mp-tag{font-family:inherit;line-height:1.6;flex-wrap:wrap;gap:0 4px;max-width:100%}
+.mp-tag strong{font-size:inherit;font-weight:500;white-space:nowrap;user-select:text}
+#feedback:not(:empty){margin:10px 0;color:#8beeff;font-size:14px;user-select:all}
+@media(max-width:700px){.copy p{font-size:15px}.actions a{padding:10px 12px}.person-head{gap:12px}}
+@media(max-width:360px){.mp-tag{padding:3px 6px}.people h3{font-size:21px}}
+</style>
+</head>
+<body>
+<header><nav aria-label="主导航">
+<a class="brand" href="index.html"><svg aria-hidden="true" viewBox="0 0 32 32"><path id="half" d="M15 5a4 4 0 0 0-8 0Q2 6 3 12Q-2 16 3 21Q2 26 7 27A4 4 0 0 0 15 26Z"/><use href="#half" transform="translate(32 0) scale(-1 1)"/></svg>Brainyxia</a>
+<div class="links"><a href="index.html">首页</a><a href="tools.html">工具箱</a><a href="courses.html">智能体课程</a><a href="about.html">关于我们</a></div>
+</nav></header>
+<main>
+<div class="hero">
+<div class="copy">
+<small>MEET BRAINYXIA</small>
+<h1>头脑风暴<span>认识四位伙伴</span></h1>
+<p><b>懒人哥、老马、</b><b>Richard老冯</b>和<b>奋进哥Oliver</b>。<br>同一份广告报告，四个人会从哪里看起？</p>
+<div class="actions"><a href="#people">看分工设想 ↓</a><a href="about.html">了解项目 →</a></div>
+</div>
+<div class="art" aria-hidden="true"><canvas width="1200" height="1200"></canvas></div>
+</div>
+<section id="people" class="people">
+<div class="section-head"><div><small>THE TEAM</small><h2>四个人，四种视角</h2></div><span class="badge">团队分工草案</span></div>
+<p class="note">以下为筹备时的分工设想。点击公众号名即可复制，再到微信搜索。</p>
+<div role="status" id="feedback"></div>
+<div class="resources">
+<article class="resource">
+  <div class="person-head">
+    <img class="avatar" src="./avatars/lanren.jpg" alt="懒人哥头像">
+    <div class="person-meta">
+      <h3><b>懒人哥</b><em>内容与直播</em></h3>
+      <button type="button" class="mp-tag" aria-label="复制公众号名 AMZ边缘懒人">公众号 · <strong>AMZ边缘懒人</strong></button>
+    </div>
+  </div>
+  <p>替第一次看报表的卖家提问。直播时从一个具体的困惑讲起，把广告判断和工具操作拆开，一步步演示给卖家看。</p>
+</article>
+
+<article class="resource">
+  <div class="person-head">
+    <img class="avatar" src="./avatars/laoma.jpg" alt="老马头像">
+    <div class="person-meta">
+      <h3><b>老马</b><em>产品与交付</em></h3>
+      <span class="mp-tag muted">老马聊跨境</span>
+    </div>
+  </div>
+  <p>跟着卖家走一遍试用流程，从准备表格到读懂结果。把大家卡住的地方记下来，和团队商量下一版先改哪一步。</p>
+</article>
+
+<article class="resource">
+  <div class="person-head">
+    <img class="avatar" src="./avatars/laofeng.jpg" alt="Richard老冯头像">
+    <div class="person-meta">
+      <h3><b>Richard老冯</b><em>亚马逊广告与运营</em></h3>
+      <span class="mp-tag muted">老冯聊跨境</span>
+    </div>
+  </div>
+  <p>从投放目标和商品情况判断广告表现。给 AI 写判断规则时，也要列出例外，提醒运营哪些建议需要自己再查一次。</p>
+</article>
+
+<article class="resource">
+  <div class="person-head">
+    <img class="avatar" src="./avatars/oliver.jpg" alt="奋进哥Oliver头像">
+    <div class="person-meta">
+      <h3><b>奋进哥Oliver</b><em>AI 与自动化</em></h3>
+      <button type="button" class="mp-tag" aria-label="复制公众号名 奋进哥运营宝藏屋">公众号 · <strong>奋进哥运营宝藏屋</strong></button>
+    </div>
+  </div>
+  <p>把广告判断规则写进程序。用 Python 整理表格，让 AI 标出值得关注的搜索词，再把判断依据和原始数据放在一起，方便逐条核对。</p>
+</article>
+</div>
+</section>
+<section>
+<small>ONE CASE / FOUR VIEWS</small>
+<h2>32 次点击，0 单。要停吗？</h2>
+<p>假设一家保温杯店的广告遇到这种情况。选一个人，看看这一步可以怎么做。</p>
+<div class="panel"><div>
+<div class="panel-head">换个视角<span>虚构案例</span></div>
+<button aria-pressed="true">懒人哥<span>卖家怎么问</span></button>
+<button aria-pressed="false">老马<span>结果怎么交付</span></button>
+<button aria-pressed="false">Richard老冯<span>广告怎么判断</span></button>
+<button aria-pressed="false">奋进哥Oliver<span>工具怎么做</span></button>
+</div>
+<div class="review" aria-live="polite" aria-atomic="true">
+<div class="label">分工示例</div>
+<h3>懒人哥 · 把问题问具体</h3>
+<p>买家搜的是保温杯，还是替换杯盖？先把两个词放在一起讲，卖家就能看出，<b>同样没出单，原因可能不同。</b></p>
+</div></div>
+<a class="note" href="about.html#example">去项目页试试三个搜索词 →</a>
+</section>
+<section>
+<small>EXPLORE BRAINYXIA</small>
+<h2>现在就能用的站内资源</h2>
+<div class="resources">
+<a class="resource" href="tools.html"><span class="arrow">→</span><strong>工具箱</strong><p>处理商品图片、裁剪 A+ 素材，或估算 FBA 费用。</p></a>
+<a class="resource" href="courses.html"><span class="arrow">→</span><strong>智能体课程</strong><p>从搭建开发环境开始，学习制作自己的亚马逊运营 Skill。</p></a>
+</div>
+</section>
+</main>
+<footer><div>Brainyxia · 头脑风暴<a href="index.html">返回首页 ↑</a></div></footer>
+<script>
+const feedback = document.getElementById('feedback');
+let requestNumber = 0;
+for (const control of document.querySelectorAll('button.mp-tag')) {
+  control.onclick = async () => {
+    const current = ++requestNumber;
+    const account = control.querySelector('strong').textContent;
+    let message;
+    try {
+      await navigator.clipboard.writeText(account);
+      message = '已复制「' + account + '」，可到微信搜索。';
+    } catch {
+      message = '无法自动复制，请手动复制公众号名。';
+      const selection = window.getSelection();
+      selection.selectAllChildren(control.querySelector('strong'));
+    }
+    if (current === requestNumber) {
+      feedback.textContent = message;
+      control.after(feedback);
+    }
+  };
+}
+
+const review = document.querySelector('.review');
+const examples = [
+  [review.querySelector('h3').textContent, review.querySelector('p').innerHTML],
+  ['老马 · 让结果方便核对', '设计一张复核表，把<b>搜索词、花费、标记原因和待查事项</b>排在同一行。请试用者找出下一步要查什么，看看哪里还缺说明。'],
+  ['Richard老冯 · 核对归因', '先看近期点击对应的订单是否都已计入，再核对花费和推广目标。<b>只凭 32 次点击和 0 单，还不能决定停投。</b>'],
+  ['奋进哥Oliver · 回查原表', '用程序筛出有点击却没有订单的行，保留<b>原表行号和对应数据</b>。运营点开标记就能回查，投放设置留给人来改。']
+];
+const buttons = document.querySelectorAll('.panel button');
+buttons.forEach((button,i) => button.addEventListener('click', () => {
+  buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  review.querySelector('h3').textContent = examples[i][0];
+  review.querySelector('p').innerHTML = examples[i][1];
+}));
+
+// 用经纬点阵和倾斜轨道绘制静态球体，避免持续动画占用资源。
+const ctx = document.querySelector('canvas').getContext('2d');
+ctx.translate(600,600);
+ctx.rotate(-.35);
+for(let i=0;i<560;i++){
+  const a=i*2.4, r=570*Math.sqrt(i/560);
+  ctx.fillStyle='rgba(159,202,255,'+(i%7)/15+')';
+  ctx.fillRect(r*Math.cos(a),r*Math.sin(a),2.5,2.5);
+}
+for(let j=-36;j<=36;j++){
+  const lat=j*Math.PI/74;
+  for(let i=0;i<180;i++){
+    const a=i*Math.PI/90, z=Math.cos(lat)*Math.sin(a);
+    const r=365+20*Math.sin(a*4+lat*6)+12*Math.cos(lat*10-a*2);
+    const x=r*Math.cos(lat)*Math.cos(a), y=r*(Math.sin(lat)*.95+z*.31);
+    ctx.fillStyle='hsla('+(210+x*.1+y*.04)+',100%,71%,'+(.52+.46*z)+')';
+    ctx.beginPath();ctx.arc(x,y,2.4+z*1.65,0,Math.PI*2);ctx.fill();
+  }
+}
+for(const [angle,t,color] of [[0,2.68,'#55efff'],[1.14,3.46,'#af8aff'],[-.54,.32,'#68cfff']]){
+  ctx.save();ctx.rotate(angle);ctx.strokeStyle=color+'88';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.ellipse(0,0,540,176,0,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=34;
+  ctx.beginPath();ctx.arc(540*Math.cos(t),176*Math.sin(t),11,0,Math.PI*2);ctx.fill();ctx.fill();ctx.restore();
+}
+</script>
+</body>
+</html>
