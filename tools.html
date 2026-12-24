@@ -188,8 +188,6 @@
             <a href="index.html" class="hover:text-cyan-400 transition-colors">首页</a>
             <a href="tools.html" class="text-cyan-400 font-semibold">工具箱</a>
             <a href="about.html" class="hover:text-cyan-400 transition-colors">关于我们</a>
-            <a href="#" class="hover:text-cyan-400 transition-colors">API文档</a>
-            <a href="#" class="hover:text-cyan-400 transition-colors">登录</a>
             <div class="relative group">
                 <button class="flex items-center gap-2 text-pink-400 hover:text-pink-300 transition-colors">
                     <i class="fa-solid fa-gift"></i>
@@ -197,7 +195,7 @@
                     <i class="fa-solid fa-chevron-down text-xs"></i>
                 </button>
                 <div class="absolute right-0 top-full mt-2 w-48 bg-slate-900/95 backdrop-blur-md border border-white/10 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
-                    <a href="gift.html" class="block px-4 py-3 text-sm text-gray-300 hover:text-pink-400 hover:bg-white/5 transition-colors">
+                    <a href="./gift/gift.html" class="block px-4 py-3 text-sm text-gray-300 hover:text-pink-400 hover:bg-white/5 transition-colors">
                         <i class="fa-solid fa-gift mr-2"></i>节日礼物
                     </a>
                     <a href="/gift/new-year-2027.html" class="block px-4 py-3 text-sm text-gray-300 hover:text-pink-400 hover:bg-white/5 transition-colors">
@@ -219,10 +217,8 @@
         <a href="index.html" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">首页</a>
         <a href="tools.html" class="text-2xl text-cyan-400 font-semibold" onclick="toggleMobileMenu()">工具箱</a>
         <a href="about.html" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">关于我们</a>
-        <a href="#" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">API文档</a>
-        <a href="#" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">登录</a>
         <div class="flex flex-col items-center gap-4 mt-4">
-            <a href="gift.html" class="text-xl text-pink-400 hover:text-pink-300 transition-colors" onclick="toggleMobileMenu()">
+            <a href="./gift/gift.html" class="text-xl text-pink-400 hover:text-pink-300 transition-colors" onclick="toggleMobileMenu()">
                 <i class="fa-solid fa-gift mr-2"></i>节日礼物
             </a>
             <a href="/gift/new-year-2027.html" class="text-xl text-pink-400 hover:text-pink-300 transition-colors" onclick="toggleMobileMenu()">
@@ -414,38 +410,6 @@
             </div>
         </div>
 
-        <div class="mb-16">
-            <div class="flex items-center gap-3 mb-8">
-                <div class="w-1 h-8 bg-gradient-to-b from-gray-600 to-gray-500 rounded-full"></div>
-                <h2 class="text-2xl font-bold font-tech">广告管理类</h2>
-                <span class="category-badge bg-gray-500/10 border border-gray-500/30 text-gray-400">
-                    <i class="fa-solid fa-bullhorn"></i>
-                    1 个工具
-                </span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div class="glass-card rounded-xl p-8 flex flex-col h-full group relative border-gray-700 border-dashed">
-                    <div class="absolute top-4 right-4 bg-yellow-500/10 border border-yellow-500/30 text-yellow-500 text-[10px] px-2 py-1 rounded font-tech tracking-wider animate-pulse">
-                        DEV MODE
-                    </div>
-                    <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-gray-700 to-gray-600 flex items-center justify-center mb-6 shadow-lg grayscale group-hover:grayscale-0 transition-all duration-500">
-                        <i class="fa-solid fa-bullhorn text-white text-2xl"></i>
-                    </div>
-                    <h3 class="text-2xl font-bold mb-3 text-gray-400 group-hover:text-emerald-400 transition-colors">广告批量管理</h3>
-                    <p class="text-gray-500 text-sm mb-6 flex-grow leading-relaxed">
-                        通过规则引擎批量创建数千个广告活动，自动拓词与竞价。
-                    </p>
-                    <ul class="text-xs text-gray-600 mb-8 space-y-2">
-                        <li class="flex items-center"><i class="fa-solid fa-lock text-gray-600 mr-2"></i> 批量导入</li>
-                        <li class="flex items-center"><i class="fa-solid fa-lock text-gray-600 mr-2"></i> 智能分组</li>
-                    </ul>
-                    <button class="py-3 w-full rounded font-bold text-sm border border-gray-700 text-gray-500 cursor-not-allowed bg-white/5 backdrop-blur-sm" disabled>
-                        仍在开发 <i class="fa-solid fa-screwdriver-wrench ml-2"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-
     </section>
 
     <footer class="border-t border-white/10 bg-black/40 py-8 px-6 mt-auto z-10">
@@ -453,19 +417,14 @@
             <div class="text-gray-500 text-sm">
                 &copy; 2025 Brainyxia Tech. All rights reserved.
             </div>
-            <div class="flex gap-6">
-                <a href="#" class="text-gray-500 hover:text-white transition-colors"><i class="fa-brands fa-github"></i></a>
-                <a href="#" class="text-gray-500 hover:text-white transition-colors"><i class="fa-brands fa-twitter"></i></a>
-                <a href="#" class="text-gray-500 hover:text-white transition-colors"><i class="fa-brands fa-discord"></i></a>
-            </div>
         </div>
     </footer>
 
     <div id="toast" class="fixed bottom-10 right-10 transform translate-y-20 opacity-0 transition-all duration-300 z-50 bg-slate-800 border border-cyan-500/50 text-white px-6 py-4 rounded-lg shadow-2xl flex items-center gap-3">
         <div class="animate-spin h-5 w-5 border-2 border-cyan-500 border-t-transparent rounded-full"></div>
         <div>
-            <h4 class="font-bold text-sm text-cyan-400">System Redirect</h4>
-            <p class="text-xs text-gray-300" id="toast-message">Loading module...</p>
+            <h4 class="font-bold text-sm text-cyan-400">正在打开工具</h4>
+            <p class="text-xs text-gray-300" id="toast-message"></p>
         </div>
     </div>
 
@@ -500,10 +459,6 @@
                     toolName = "亚马逊主图生成工作流";
                     url = 'tools/amazon-pic-workflow.html';
                     break;
-                case 'ads-manager':
-                    toolName = "广告批量创建系统";
-                    url = '/tools/ads-manager';
-                    break;
                 case 'md-to-excel':
                     toolName = "Markdown 转 Excel";
                     url = 'tools/md-to-excel.html';
@@ -518,11 +473,12 @@
                     break;
             }
 
-            msg.innerText = `正在启动: ${toolName}...`;
+            msg.innerText = toolName;
             toast.classList.remove('translate-y-20', 'opacity-0');
             
             setTimeout(() => {
                  window.open(url, '_blank');
+                 toast.classList.add('translate-y-20', 'opacity-0');
             }, 800);
         }
 

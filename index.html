@@ -185,12 +185,10 @@
             <span class="font-tech text-2xl font-bold tracking-wider text-white">Brainyxia</span>
         </div>
         <div class="hidden md:flex gap-4 lg:gap-8 text-sm text-gray-400 items-center">
-            <a href="#" class="hover:text-cyan-400 transition-colors">首页</a>
+            <a href="index.html" class="hover:text-cyan-400 transition-colors">首页</a>
             <a href="tools.html" class="hover:text-cyan-400 transition-colors">工具箱</a>
             <a href="courses.html" class="hover:text-cyan-400 transition-colors">智能体课程</a>
             <a href="about.html" class="hover:text-cyan-400 transition-colors">关于我们</a>
-            <a href="#" class="hover:text-cyan-400 transition-colors">API文档</a>
-            <a href="#" class="hover:text-cyan-400 transition-colors">登录</a>
             <div class="relative group">
                 <button class="flex items-center gap-2 text-pink-400 hover:text-pink-300 transition-colors">
                     <i class="fa-solid fa-gift"></i>
@@ -217,12 +215,10 @@
         <button aria-label="关闭菜单" onclick="toggleMobileMenu()" class="absolute top-6 right-6 text-white text-3xl">
             <i class="fa-solid fa-times"></i>
         </button>
-        <a href="#" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">首页</a>
+        <a href="index.html" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">首页</a>
         <a href="tools.html" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">工具箱</a>
         <a href="courses.html" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">智能体课程</a>
         <a href="about.html" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">关于我们</a>
-        <a href="#" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">API文档</a>
-        <a href="#" class="text-2xl text-gray-300 hover:text-cyan-400 transition-colors" onclick="toggleMobileMenu()">登录</a>
         <div class="flex flex-col items-center gap-4 mt-4">
             <a href="./gift/gift.html" class="text-xl text-pink-400 hover:text-pink-300 transition-colors" onclick="toggleMobileMenu()">
                 <i class="fa-solid fa-gift mr-2"></i>节日礼物
@@ -260,7 +256,7 @@
         <div class="flex items-center justify-between mb-12 border-l-4 border-cyan-500 pl-4">
             <h2 class="text-3xl font-bold font-tech">CORE TOOLS / <span class="text-gray-500 text-xl">核心工具</span></h2>
             <div class="flex items-center gap-4">
-                <div class="hidden md:block text-gray-500 text-sm">Select a module to launch</div>
+                <div class="hidden md:block text-gray-500 text-sm">选择要使用的工具</div>
                 <a href="tools.html" class="neon-btn py-2 px-6 rounded font-bold text-sm flex items-center gap-2" style="--primary-glow: #00f0ff;">
                     更多 <i class="fa-solid fa-arrow-right"></i>
                 </a>
@@ -372,11 +368,6 @@
             <div class="text-gray-500 text-sm">
                 &copy; 2025 Brainyxia Tech. All rights reserved.
             </div>
-            <div class="flex gap-6">
-                <a href="#" class="text-gray-500 hover:text-white transition-colors"><i class="fa-brands fa-github"></i></a>
-                <a href="#" class="text-gray-500 hover:text-white transition-colors"><i class="fa-brands fa-twitter"></i></a>
-                <a href="#" class="text-gray-500 hover:text-white transition-colors"><i class="fa-brands fa-discord"></i></a>
-            </div>
         </div>
     </footer>
 
@@ -384,8 +375,8 @@
     <div id="toast" class="fixed bottom-10 right-10 transform translate-y-20 opacity-0 transition-all duration-300 z-50 bg-slate-800 border border-cyan-500/50 text-white px-6 py-4 rounded-lg shadow-2xl flex items-center gap-3">
         <div class="animate-spin h-5 w-5 border-2 border-cyan-500 border-t-transparent rounded-full"></div>
         <div>
-            <h4 class="font-bold text-sm text-cyan-400">System Redirect</h4>
-            <p class="text-xs text-gray-300" id="toast-message">Loading module...</p>
+            <h4 class="font-bold text-sm text-cyan-400">正在打开工具</h4>
+            <p class="text-xs text-gray-300" id="toast-message"></p>
         </div>
     </div>
 
@@ -417,10 +408,6 @@
                     toolName = "亚马逊主图生成工作流";
                     url = 'tools/amazon-pic-workflow.html';
                     break;
-                case 'ads-manager':
-                    toolName = "广告批量创建系统";
-                    url = '/tools/ads-manager';
-                    break;
                 case 'md-to-excel':
                     toolName = "Markdown 转 Excel";
                     url = 'tools/md-to-excel.html';
@@ -431,11 +418,12 @@
                     break;
             }
 
-            msg.innerText = `正在启动: ${toolName}...`;
+            msg.innerText = toolName;
             toast.classList.remove('translate-y-20', 'opacity-0');
             
             setTimeout(() => {
                  window.open(url, '_blank');
+                 toast.classList.add('translate-y-20', 'opacity-0');
             }, 800);
         }
 
