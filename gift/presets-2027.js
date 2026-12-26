@@ -50,7 +50,7 @@
       const ms=remaining(), n=draw(ms);
       const node=document.createElement('div'), badge=document.createElement('span');
       node.className='preset';
-      badge.textContent='预设';
+      badge.textContent='跨年寄语';
       node.append(badge,document.createTextNode(texts[n-1]));
       node.style.top=(W<700?16:10)+lane++%5*7+'%';
       if(n===25){

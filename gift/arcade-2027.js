@@ -72,7 +72,7 @@
       selected = -1;
       refresh();
     };
-    bar.lastChild.textContent = normal === mem ? '仅本次有效' : '签册与三榜按昵称记录，同名共用';
+    bar.lastChild.textContent = normal === mem ? '仅本次有效' : '签册留在本机 · 公开上榜需另行确认';
   }
   const bj = (t) => new Date(t + 8 * hour).toISOString().slice(0, 16).replace('T', ' '),
     closed = () => Date.now() >= target;
@@ -159,7 +159,10 @@
       ? '距下一签　' + pad(Math.floor(left / 60)) + ':' + pad(left % 60)
       : '本时段可抽 1 次';
     el('draw').disabled = lock;
-    if (frozen !== closed()) boards();
+    if (frozen !== closed()) {
+      frozen = closed();
+      sync();
+    }
   }
   function scoreKey(i) {
     return 'ny27:rank:' + i;
@@ -173,6 +176,57 @@
       : i === 1
         ? x.n + ' 波 · 健康 ' + x.hp + '/20'
         : x.role + ' · $' + x.n.toLocaleString();
+  }
+  let serverClosed = false,
+    serial = 0,
+    online = false,
+    board = [];
+  function render() {
+    const rows = el('rows');
+    rows.replaceChildren();
+    if (!board.length && online) rows.textContent = '✧　等待首位挑战者　✧';
+    for (const x of board) {
+      let d = document.createElement('div');
+      d.textContent = '第 ' + x.place + ' 名　' + x.who + ' #' + x.tag + '　' + metric(tab, x);
+      rows.append(d);
+    }
+    el('cut').textContent =
+      (serverClosed ? '榜单已冻结，仍可练习' : '北京时间 2027/01/01 00:00 截止') +
+      ' · ' +
+      (online ? '每 20 秒刷新' : '未连接，成绩可能不是最新');
+  }
+  async function requestBoard(i, entry) {
+    const response = await fetch('/api/ny27-board?game=' + i, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10000),
+      ...(entry
+        ? {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(entry),
+          }
+        : {}),
+    });
+    const data = await response.json();
+    if (!response.ok && data !== 'cookies' && data !== 'invalid') throw Error();
+    return data;
+  }
+  async function sync() {
+    if (el('arcade').hidden || document.hidden) return;
+    const id = ++serial,
+      i = tab;
+    try {
+      const data = await requestBoard(i);
+      if (!Array.isArray(data.rows)) throw Error();
+      if (id !== serial || i !== tab) return;
+      board = data.rows;
+      online = true;
+      serverClosed = data.closed;
+    } catch {
+      if (id !== serial || i !== tab) return;
+      online = false;
+    }
+    render();
   }
   function boards() {
     frozen = closed();
@@ -191,22 +245,87 @@
     el('rule').textContent =
       ['按 GMV 排名', '先比守住波数，再比剩余健康', '仅通关入榜 · 分职业比结余现金流'][tab] +
       ' · 同分并列';
-    el('cut').textContent =
-      (frozen ? '榜单已冻结，仍可练习' : '本机每人取最佳') + ' · 北京时间 2027/01/01 00:00 截止';
-    let a = get(scoreKey(tab)).sort((a, b) => cmp(tab, a, b)),
-      rows = el('rows');
-    rows.replaceChildren();
-    if (!a.length) rows.textContent = '✧　等待首位挑战者　✧';
-    for (let role of new Set(a.map((x) => x.role))) {
-      let group = a.filter((x) => x.role === role),
-        rank;
-      group.forEach((x, i) => {
-        if (!i || cmp(tab, x, group[i - 1])) rank = i + 1;
-        let d = document.createElement('div');
-        d.textContent = '第 ' + rank + ' 名　' + x.who + '　' + metric(tab, x);
-        rows.append(d);
-      });
-    }
+    board = [];
+    online = false;
+    el('rows').textContent = '正在读取公开榜…';
+    el('cut').textContent = '';
+    sync();
+  }
+  setInterval(sync, 20000);
+  addEventListener('online', sync);
+  addEventListener('offline', () => {
+    serial++;
+    const output = el('player').querySelector('iframe')?.contentDocument?.querySelector('#round-result span');
+    if (output && !output.textContent) output.textContent='已离线，联网后可手动提交';
+    online = false;
+    render();
+  });
+  document.addEventListener('visibilitychange', sync);
+  all('nav button')[3].addEventListener('click', sync);
+  el('player').addEventListener('close', sync);
+  function offer(note, i, x) {
+    const doc = note.ownerDocument,
+      label = doc.createElement('small'),
+      check = doc.createElement('input');
+    label.style = 'display:block;color:#fff;font-size:13px;line-height:1.6;margin:10px auto 4px';
+    check.type = 'checkbox';
+    check.style = 'width:18px;height:18px;vertical-align:middle;accent-color:#d79e39';
+    label.append(
+      check,
+      ' 同意将「' +
+        who +
+        '」、榜单编号及本局成绩（含职业）长期保存到 Supabase，所有访客可见。请勿填写隐私。',
+    );
+    note.append(label);
+    const info = doc.createElement('span');
+    info.style = 'display:block;font-size:13px';
+    const send = btn(note, '公开本局成绩', async () => {
+      if (!check.checked || send.disabled) return;
+      send.disabled = check.disabled = true;
+      info.textContent = '提交中…';
+      try {
+        const r = await requestBoard(i, {
+          consent: true,
+          nick: who,
+          points: x.n,
+          hp: x.hp,
+          job: x.role,
+          win: x.win,
+          kills: x.kills,
+          seconds: x.time,
+        });
+        if (r === 'closed') {
+          serverClosed = true;
+          info.textContent = '已截榜，本局仅练习';
+          return;
+        }
+        if (r.status === 'saved' || r.status === 'kept') {
+          info.textContent = (r.status === 'saved' ? '已公开 · ' : '已保留公开最佳 · ') + '#' + r.tag;
+          sync();
+          return;
+        }
+        info.textContent =
+          r === 'busy'
+            ? '提交频繁，请稍后再试'
+            : r === 'cookies'
+              ? '请启用 Cookie 并重新进入游戏厅'
+              : '未通过校验，请检查昵称与成绩';
+      } catch {
+        info.textContent = '连接中断，结果未确认。可重试，不会重复上榜。';
+      }
+      check.disabled = false;
+      send.disabled = !check.checked;
+    });
+    send.style =
+      'background:#15334d;color:#ffe19c;border:1px solid #ecbe74;border-radius:24px;padding:9px 18px;margin:6px auto;cursor:pointer';
+    send.disabled = true;
+    send.style.opacity = 0.5;
+    check.onchange = () => {
+      send.disabled = !check.checked;
+      send.style.opacity = check.checked ? 1 : 0.5;
+    };
+    note.append(info);
+    if (!navigator.onLine) info.textContent = '公开榜暂未连接，联网后可手动提交';
   }
   window.record2027 = function (w, b, s, x) {
     if (w !== el('player').querySelector('iframe')?.contentWindow) return;
@@ -216,7 +335,7 @@
       k = scoreKey(i),
       a = get(k),
       prev = a.find((y) => y.who === who && x.role === y.role),
-      status = closed()
+      status = serverClosed
         ? '截止后练习'
         : i === 2 && !x.win
           ? '未通关 · 继续加油'
@@ -225,8 +344,8 @@
             : '本机最佳';
     if (status === '本机最佳') {
       put(k, [...a.filter((y) => y !== prev), { ...x, who, t }]);
-      boards();
     }
+    boards();
     let summary = who + ' · ' + status + '\n' + s;
     b.onclick = async () => {
       try {
@@ -236,7 +355,11 @@
         b.textContent = '复制失败，点此重试或保存海报';
       }
     };
+    b.ownerDocument.getElementById('round-result')?.remove();
+    b.dataset.copyLabel ||= b.textContent;
+    b.textContent = b.dataset.copyLabel;
     let note = b.ownerDocument.createElement('p');
+    note.id = 'round-result';
     note.style = 'color:#ffda95;margin:10px 0;text-align:center';
     note.textContent = status + '　' + metric(i, x);
     b.before(note);
@@ -265,6 +388,8 @@
       'wave-btn',
     ).style =
       'display:block;margin:10px auto;padding:12px 22px;border-radius:25px;border:0;background:#ffda95;color:#251235;font-weight:bold';
+    if (serverClosed) note.append(' 已截榜，本局仅练习');
+    else if (i !== 2 || x.win) offer(note, i, x);
   };
   function poster27(title, tag, lines, t, score) {
     let canvas = document.createElement('canvas');
