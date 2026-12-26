@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>亚马逊勇者 2027：跨境聊聊群传奇 (RPG)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:radial-gradient(circle at top,#1a1438,#090b16 65%);color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:14px;}
+  .app{max-width:760px;width:100%;background:rgba(15,23,42,.88);border:1px solid rgba(251,191,36,.42);border-radius:22px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.65);}
+  .header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid rgba(148,163,184,.2);padding-bottom:12px;margin-bottom:14px;}
+  .title{font-size:20px;font-weight:800;background:linear-gradient(90deg,#fde047,#fb923c,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .tag{font-size:12px;background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.35);padding:3px 10px;border-radius:99px;}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+  .stat{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:8px 10px;text-align:center;}
+  .stat small{display:block;font-size:11px;color:#94a3b8;}
+  .stat b{font-size:16px;color:#fef08a;}
+  .stage{background:linear-gradient(180deg,#111827,#0b1021);border:1px solid rgba(56,189,248,.28);border-radius:16px;padding:18px;margin-bottom:14px;min-height:230px;display:flex;flex-direction:column;justify-content:space-between;}
+  .scene-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .avatar{font-size:48px;line-height:1;filter:drop-shadow(0 0 12px rgba(251,191,36,.4));}
+  .enemy-box{text-align:center;margin:6px 0;}
+  .bar{height:10px;background:#1e293b;border-radius:99px;overflow:hidden;width:220px;margin:6px auto 0;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,#ef4444,#f97316);transition:width .25s;}
+  .story{font-size:15px;line-height:1.75;color:#e2e8f0;margin:8px 0;}
+  .log{background:#090d1a;border-radius:10px;padding:10px 12px;font-size:13px;color:#94a3b8;max-height:92px;overflow-y:auto;line-height:1.6;margin-top:8px;}
+  .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
+  .btn{background:linear-gradient(135deg,#1e293b,#172554);border:1px solid rgba(56,189,248,.4);color:#f8fafc;border-radius:12px;padding:12px 14px;cursor:pointer;font-size:14px;font-weight:700;text-align:left;transition:.18s;}
+  .btn:hover{border-color:#fbbf24;background:rgba(251,191,36,.15);transform:translateY(-2px);}
+  .btn small{display:block;font-weight:400;font-size:12px;color:#94a3b8;margin-top:3px;}
+  .btn-gold{background:linear-gradient(90deg,#f59e0b,#ec4899);border:none;text-align:center;}
+  .inv{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+  .chip{font-size:11px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);color:#bae6fd;padding:3px 9px;border-radius:99px;}
+.overlay{overflow:auto;align-items:safe center}.overlay>*{margin:auto} button{touch-action:manipulation} body:has(#cpBtn){overflow:auto}</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="title">🗡️ 亚马逊勇者 2027：跨境聊聊群传奇</div>
+    <div class="tag" id="monthTag">主城：跨境聊聊群</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><small>生命/心态 HP</small><b id="sHp">100/100</b></div>
+    <div class="stat"><small>战力/转化 ATK</small><b id="sAtk">22</b></div>
+    <div class="stat"><small>净现金流 GMV</small><b id="sGold">$1,000</b></div>
+    <div class="stat"><small>AI 能量 MP</small><b id="sMp">40</b></div>
+  </div>
+
+  <div class="stage" id="stage"></div>
+  <div class="choices" id="choices"></div>
+  <div class="inv" id="inv"></div>
+</div>
+
+<script>
+(() => {
+  if (window === top) {
+    location.replace('../gift/new-year-2027.html#arcade');
+    return;
+  }
+  let P = null, step = 0, battle = null;
+  const stage = document.getElementById('stage');
+  const choices = document.getElementById('choices');
+  const inv = document.getElementById('inv');
+
+  function syncStats(){
+    if(!P) return;
+    document.getElementById('sHp').textContent = `${P.hp}/${P.maxHp}`;
+    document.getElementById('sAtk').textContent = P.atk;
+    document.getElementById('sGold').textContent = '$' + P.gold.toLocaleString();
+    document.getElementById('sMp').textContent = P.mp;
+    inv.innerHTML = P.items.map(i=>`<span class="chip">${i}</span>`).join('');
+  }
+
+  function showStart(){
+    document.getElementById('monthTag').textContent = '主城：跨境聊聊群（联合群主：懒人哥 & 墨森麻麻）';
+    stage.innerHTML = `
+      <div class="scene-top"><span class="avatar">🏰</span><span style="color:#fde047;font-weight:700;">2026 → 2027 跨年主线开启</span></div>
+      <div class="story">你在<b>跨境聊聊群新手村</b>醒来。联合群主<b>懒人哥</b>拍了拍你的肩膀：“别光顾着焦虑，先把账算清楚！”<br>另一位联合群主<b>墨森麻麻</b>递给你一张 2027 跨年通关卡：“一路闯过 Q1 到黑五网一，遇到困难随时摇<b>聊聊群大佬</b>和<b>双V星球、西西群、流浪群</b>的友军！”<br><br>请选择你的 2027 卖家职业：</div>
+    `;
+    choices.innerHTML = `
+      <button class="btn" onclick="pickClass('ops')">🛡️ 精铺实战派<small>HP 125 · ATK 22 · 现金流稳健，抗风险拉满</small></button>
+      <button class="btn" onclick="pickClass('ai')">🤖 AI Skill 卷王<small>HP 95 · ATK 28 · MP 65，头脑风暴 Skill 伤害翻倍</small></button>
+      <button class="btn" onclick="pickClass('brand')">👑 白帽大链接宗师<small>HP 110 · ATK 25 · 开局自带 $2,500 现金流</small></button>
+    `;
+  }
+
+  window.pickClass = (c)=>{
+    P = {
+      cls: c,
+      clsName: c==='ops'?'精铺实战派':c==='ai'?'AI Skill 卷王':'白帽大链接宗师',
+      hp: c==='ops'?125:c==='ai'?95:110,
+      maxHp: c==='ops'?125:c==='ai'?95:110,
+      atk: c==='ops'?22:c==='ai'?28:25,
+      gold: c==='brand'?2500:1200,
+      mp: c==='ai'?65:40,
+      items: ['🏅 聊聊群徽章'],
+      allies: []
+    };
+    step = 0; syncStats(); nextEvent();
+  };
+
+  const EVENTS = [
+    {
+      tag:'第 1 关 · Q1 选品奇遇',
+      icon:'🧙‍♂️',
+      text:'你在跨境聊聊群爬楼，偶遇<b>懒人哥</b>与<b>广州-小斌同学</b>正在讨论选品利润账。旁边<b>广州-即将被淘汰的运营助理</b>低调路过（其实日耗 $1300 广告）。',
+      opts:[
+        { label:'⚡ 找懒人哥算一遍精准利润账', sub:'ATK +6，获得神器【懒人算账表】', fn:()=>{ P.atk+=6; P.items.push('⚡ 懒人算账表'); } },
+        { label:'💰 抱紧“低调助理”大腿学起量', sub:'GMV +$1,800，但心态略卷 HP -8', fn:()=>{ P.gold+=1800; P.hp=Math.max(10,P.hp-8); P.items.push('💼 低调大卖秘籍'); } }
+      ]
+    },
+    {
+      tag:'第 2 关 · Q2 审核突袭（战斗）',
+      battle: { name:'TIC / DV 合规审核官', icon:'📋', hp:95, atk:14, reward:2200, intro:'“请提交全套检测报告与商标使用证据！过不了就下架！”' }
+    },
+    {
+      tag:'第 3 关 · 友群联动：双V星球 × 西西群',
+      icon:'🌟',
+      text:'你受邀参加跨群联动交流！一边是<b>双V星球（Vae & Victory & 必胜哥）</b>的精细化广告拆解，另一边是<b>西西群（西西酱）</b>的社媒化高点击主图心法，还有<b>Oliver</b>带着头脑风暴最新 AI Skill 路过！',
+      opts:[
+        { label:'🎯 拜访双V星球 + 必胜哥', sub:'ATK +9，解锁援军【双V精准打击】', fn:()=>{ P.atk+=9; P.allies.push('双V星球'); P.items.push('🎯 双V种子词典'); } },
+        { label:'🎨 拜访西西群（西西酱）', sub:'最大HP +25 并回满血，解锁【社媒爆裂主图】', fn:()=>{ P.maxHp+=25; P.hp=P.maxHp; P.allies.push('西西群'); P.items.push('🎨 西西爆款主图'); } },
+        { label:'🚀 找 Oliver 领 Codex Skill', sub:'MP +35，ATK +6，解锁【头脑风暴Skill】', fn:()=>{ P.mp+=35; P.atk+=6; P.allies.push('头脑风暴'); P.items.push('🚀 广告分析Skill'); } }
+      ]
+    },
+    {
+      tag:'第 4 关 · Prime Day 大促决战（战斗）',
+      battle: { name:'75字符标题新政巨兽', icon:'✂️', hp:140, atk:18, reward:3800, intro:'“标题超字数了！Item Highlights 没写好！我要砍掉你的自然流量！”' }
+    },
+    {
+      tag:'第 5 关 · 友群补给：流浪群 × 达哥生态',
+      icon:'🧭',
+      text:'黑五前夜，你在<b>达哥的跨境乐趣园</b>刷到了<b>流浪-亚马逊交流群</b>的硬核复盘！<b>Albus Zhou</b>提醒你“不死库和安全回款最重要”，<b>墨森麻麻</b>还给你发了跨年避坑护符！',
+      opts:[
+        { label:'💰 听 Albus Zhou 稳住现金流', sub:'GMV +$2,800，HP +30，获得【安全回款护盾】', fn:()=>{ P.gold+=2800; P.hp=Math.min(P.maxHp,P.hp+30); P.allies.push('流浪群'); P.items.push('💰 现金流铁律'); } },
+        { label:'🛡️ 接过墨森麻麻的群主避坑护符', sub:'ATK +10，MP +25，全属性暴涨', fn:()=>{ P.atk+=10; P.mp+=25; P.items.push('🛡️ 墨森避坑护符'); } }
+      ]
+    },
+    {
+      tag:'第 6 关 · 2026 终极 Boss 战',
+      battle: { name:'协议 3 × 结算利润魔龙', icon:'👹', hp:210, atk:24, reward:8888, intro:'“订单利润看着像大卖，结算利润看着像慈善家！接招吧，2026 最后一道关！”' }
+    }
+  ];
+
+  function nextEvent(){
+    syncStats();
+    if(step >= EVENTS.length){ showEnding(true); return; }
+    const ev = EVENTS[step];
+    document.getElementById('monthTag').textContent = ev.tag;
+    if(ev.battle){
+      battle = { ...ev.battle, maxHp:ev.battle.hp, logs:[`⚠️ ${ev.battle.name} 出现：${ev.battle.intro}`] };
+      renderBattle();
+      return;
+    }
+    stage.innerHTML = `
+      <div class="scene-top"><span class="avatar">${ev.icon}</span><span style="color:#38bdf8;font-weight:700;">${ev.tag}</span></div>
+      <div class="story">${ev.text}</div>
+    `;
+    choices.innerHTML = ev.opts.map((o,i)=>`<button class="btn" onclick="chooseOpt(${i})">${o.label}<small>${o.sub}</small></button>`).join('');
+  }
+
+  window.chooseOpt = (i)=>{
+    EVENTS[step].opts[i].fn();
+    step++;
+    nextEvent();
+  };
+
+  function renderBattle(){
+    syncStats();
+    stage.innerHTML = `
+      <div class="enemy-box">
+        <div class="avatar">${battle.icon}</div>
+        <div style="font-size:18px;font-weight:800;color:#fca5a5;margin-top:6px;">${battle.name}</div>
+        <div class="bar"><div class="bar-fill" style="width:${Math.max(0,battle.hp/battle.maxHp*100)}%"></div></div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:4px;">Boss HP: ${Math.max(0,battle.hp)} / ${battle.maxHp}</div>
+      </div>
+      <div class="log">${battle.logs.slice(-4).join('<br>')}</div>
+    `;
+    choices.innerHTML = `
+      <button class="btn" onclick="act('atk')">⚔️ 常规运营攻击<small>造成 ${P.atk}±4 伤害，恢复 8 MP</small></button>
+      <button class="btn" onclick="act('skill')">🚀 释放 AI Skill 大招<small>消耗 20 MP，造成 ${Math.round(P.atk*(P.cls==='ai'?2.3:1.85))} 巨额伤害</small></button>
+      <button class="btn" onclick="act('ally')">📣 呼叫跨境聊聊群摇人<small>消耗 15 MP，老马玄学暴击 + 群友护盾减伤</small></button>
+      <button class="btn" onclick="act('heal')">🧋 喝奶茶稳心态<small>恢复 35 HP，稳住不破防</small></button>
+    `;
+  }
+
+  window.act = (type)=>{
+    let shield = 1;
+    if(type==='atk'){
+      const d = P.atk + Math.floor(Math.random()*9-4);
+      battle.hp -= d; P.mp = Math.min(99, P.mp+8);
+      battle.logs.push(`⚔️ 你打出精细化运营连击，造成 <b>${d}</b> 点伤害！`);
+    } else if(type==='skill'){
+      if(P.mp < 20){ battle.logs.push('⚠️ AI 能量(MP)不足 20！'); renderBattle(); return; }
+      P.mp -= 20;
+      const d = Math.round(P.atk * (P.cls==='ai'?2.3:1.85)) + Math.floor(Math.random()*10);
+      battle.hp -= d;
+      battle.logs.push(`🚀 你启动头脑风暴 AI Skill 工作流，轰出 <b>${d}</b> 点暴击伤害！`);
+    } else if(type==='ally'){
+      if(P.mp < 15){ battle.logs.push('⚠️ AI 能量(MP)不足 15！'); renderBattle(); return; }
+      P.mp -= 15; shield = 0.45;
+      const d = Math.round(P.atk * 1.45);
+      battle.hp -= d;
+      battle.logs.push(`📣 跨境聊聊群全员支援（懒人哥+墨森麻麻+老马玄学），打出 <b>${d}</b> 伤害并格挡 55% 攻击！`);
+    } else if(type==='heal'){
+      P.hp = Math.min(P.maxHp, P.hp + 35);
+      battle.logs.push('🧋 喝了一杯不长胖的跨年奶茶，心态恢复 +35 HP！');
+    }
+
+    if(battle.hp <= 0){
+      P.gold += battle.reward;
+      P.atk += 4;
+      battle = null; step++;
+      nextEvent(); return;
+    }
+
+    // Enemy turn
+    const edmg = Math.max(4, Math.round((battle.atk + Math.floor(Math.random()*6-2)) * shield));
+    P.hp -= edmg;
+    battle.logs.push(`💢 ${battle.name} 反击，你损失了 ${edmg} HP！`);
+    if(P.hp <= 0){ P.hp = 0; showEnding(false); return; }
+    renderBattle();
+  };
+
+  function showEnding(win){
+    syncStats();
+    document.getElementById('monthTag').textContent = win ? '🎆 2027 零点通关！' : '💪 2027 蓄力重来';
+    const title = !win ? '🌱 整装再战的跨境新星'
+      : P.gold >= 18000 ? '👑 2027 Best Seller 传奇大卖'
+      : P.cls === 'ai' ? '🤖 2027 AI 工作流宗师'
+      : '💎 跨境聊聊群荣誉大卖';
+    const cardText = `【亚马逊勇者 2027 · ${win?'通关':'未通关'}战绩卡】\n🏆 2027 专属称号：${title}\n🧑‍💻 职业：${P.clsName}\n💰 2027 结余净现金流：$${P.gold.toLocaleString()}\n🎒 收集神器：${P.items.join(' / ')}\n🎉 跨境聊聊群（联合群主：懒人哥 & 墨森麻麻）祝大家 2027 爆单暴富！`;
+    stage.innerHTML = `
+      <div style="text-align:center;">
+        <div class="avatar">${win?'🎆':'🔥'}</div>
+        <h2 style="color:#fde047;margin:10px 0;">${title}</h2>
+        <div class="story" style="text-align:left;background:#090d1a;padding:14px;border-radius:12px;">${cardText.replace(/\n/g,'<br>')}</div>
+      </div>
+    `;
+    choices.innerHTML = `
+      <button class="btn btn-gold" id="cpBtn">📋 复制 2027 勇者称号发群晒单</button>
+      <button class="btn" style="text-align:center;" onclick="parent.document.getElementById('reload').click()">🔄 换个职业再刷多结局</button>
+    `;
+    parent.record2027(window,document.getElementById('cpBtn'),cardText,{win,title,n:P.gold,role:P.clsName});
+  }
+
+  showStart();
+})();
+</script>
+</body>
+</html>

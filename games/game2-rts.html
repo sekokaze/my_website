@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>跨境帝国：Q4 爆单防线 2027 (RTS)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;}
+  body{background:#070b18;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+  .topbar{background:#0f172a;border-bottom:1px solid rgba(251,191,36,.3);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;z-index:10;}
+  .brand{font-weight:800;font-size:16px;background:linear-gradient(90deg,#fde047,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .stats{display:flex;gap:16px;font-size:14px;align-items:center;}
+  .gold{color:#fbbf24;font-weight:700;} .hp{color:#f43f5e;font-weight:700;} .wave{color:#38bdf8;font-weight:700;}
+  .main{flex:1;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at center,#0f172a,#050814);}
+  canvas{max-width:100%;max-height:100%;border:1px solid rgba(56,189,248,.25);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.6);cursor:crosshair;}
+  .dock{background:#0f172a;border-top:1px solid rgba(56,189,248,.25);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+  .group{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .tbtn{background:#1e293b;border:2px solid #334155;color:#e2e8f0;border-radius:10px;padding:7px 12px;cursor:pointer;font-size:12px;transition:.15s;text-align:left;}
+  .tbtn:hover,.tbtn.active{border-color:#fbbf24;background:rgba(251,191,36,.15);}
+  .tbtn b{display:block;font-size:13px;color:#fef08a;}
+  .sbtn{background:linear-gradient(135deg,#2563eb,#7c3aed);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:12px;font-weight:700;position:relative;overflow:hidden;}
+  .sbtn:disabled{opacity:.45;cursor:not-allowed;}
+  .wave-btn{background:linear-gradient(90deg,#f59e0b,#ef4444);border:none;color:#fff;padding:9px 18px;border-radius:10px;font-weight:800;cursor:pointer;font-size:13px;}
+  .overlay{position:fixed;inset:0;background:rgba(5,8,20,.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px;}
+  .panel{background:#111827;border:1px solid rgba(251,191,36,.5);border-radius:18px;padding:24px;max-width:560px;width:100%;text-align:center;}
+  .panel h1{font-size:26px;color:#fde047;margin-bottom:8px;}
+  .panel p{font-size:14px;color:#cbd5e1;line-height:1.7;margin-bottom:16px;}
+  .hidden{display:none!important;}
+  .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.92);border:1px solid #fbbf24;color:#fef08a;padding:6px 16px;border-radius:99px;font-size:13px;z-index:20;pointer-events:none;opacity:0;transition:opacity .25s;}
+.overlay{overflow:auto;align-items:safe center}.overlay>*{margin:auto} button{touch-action:manipulation} body:has(#cpBtn){overflow:auto}.main{min-height:0}.stats{flex-wrap:wrap;gap:6px 15px}.toast{top:18%;width:max-content;max-width:90vw}@media(max-width:600px){.brand{display:none}.topbar{padding:8px}.stats{font-size:13px}.dock{padding:8px}.group{display:grid;width:100%;grid-template-columns:1fr 1fr}.tbtn,.sbtn{padding:8px 5px}.toast{top:13%}}@media(max-height:490px) and (orientation:landscape){body{display:grid;grid-template-columns:1fr 185px;grid-template-rows:auto minmax(0,1fr)}.brand{display:none}.dock{grid-column:2;grid-row:1/3;overflow:auto;padding:5px}.topbar{padding:5px}.tbtn,.sbtn,.wave-btn{padding:6px;width:100%}.tbtn{font-size:0}.group{gap:4px}.toast{top:35px}.group{width:100%}.main{min-width:0}canvas{min-width:0;min-height:0}} </style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">⚔️ 跨境帝国：Q4 爆单防线 2027（跨境聊聊群联合群主司令部）</div>
+  <div class="stats">
+    <span>预算 <b id="moneyEl" class="gold">$420</b></span>
+    <span>账户健康 <b id="hpEl" class="hp">20 / 20</b></span>
+    <span>进度 <b id="waveEl" class="wave">第 0/8 波</b></span>
+    <span id="phaseLabel" style="font-size:12px;color:#94a3b8;">准备布防</span>
+  </div>
+</div>
+
+<div class="main">
+  <canvas id="c" width="960" height="520"></canvas>
+</div>
+
+<div class="dock">
+  <div class="group" id="buildGroup">
+    <button class="tbtn active" data-t="sp"><b>🎯 SP精准狙击 ($100)</b>单体高伤·克跟卖/Boss</button>
+    <button class="tbtn" data-t="ai"><b>🎨 AI作图激光 ($140)</b>群体减速·清差评潮</button>
+    <button class="tbtn" data-t="rufus"><b>💰 Rufus流量塔 ($160)</b>持续产美金+周边加速</button>
+    <button class="tbtn" data-t="skill"><b>🚀 头脑风暴炮 ($210)</b>超远AOE爆破</button>
+  </div>
+  <div class="group">
+    <button class="sbtn" id="sk1">⚡ 懒人算账斩杀</button>
+    <button class="sbtn" id="sk2">🛡️ 墨森麻麻冻结</button>
+    <button class="sbtn" id="sk3">🎆 友群齐射流星雨</button>
+    <button class="wave-btn" id="nextWaveBtn">▶ 发起下一波</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="startModal" class="overlay">
+  <div class="panel">
+    <h1>⚔️ 跨境帝国：Q4 爆单防线 2027</h1>
+    <p>欢迎来到 <b>跨境聊聊群（联合群主：懒人哥 &amp; 墨森麻麻）</b> 作战司令部！<br>点击地图上的 <b>蓝色战略点位</b> 建造防御塔，点击已有炮塔可 <b>升级 Lv.3</b>；危急时刻手动释放 <b>三大指挥官 Skill 大招</b>（联动双V星球、西西群、流浪群援军），守住 2026 Q1→黑五网一 8 波冲击，迎来 2027 零点烟花！</p>
+    <button class="wave-btn" style="padding:12px 32px;font-size:16px;" id="goBtn">进入司令部布防</button>
+  </div>
+</div>
+
+<div id="endModal" class="overlay hidden">
+  <div class="panel">
+    <h1 id="endH1">🎆 2027 防线大捷！</h1>
+    <p id="endP"></p>
+    <button class="wave-btn" id="copyResBtn">📋 复制战报发群</button>
+    <button class="tbtn" style="display:inline-block;margin-left:8px;padding:9px 18px;" onclick="parent.document.getElementById('reload').click()">再战一局</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  if (window === top) {
+    location.replace('../gift/new-year-2027.html#arcade');
+    return;
+  }
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const W = 960, H = 520;
+
+  // Path waypoints (Right entrance -> Left 跨境聊聊群基地)
+  const PATH = [
+    {x:940,y:120},{x:720,y:120},{x:720,y:390},{x:460,y:390},{x:460,y:130},{x:220,y:130},{x:220,y:360},{x:75,y:360}
+  ];
+  // 12 buildable strategic pads
+  const PADS = [
+    {x:815,y:215},{x:625,y:210},{x:625,y:310},{x:815,y:340},
+    {x:555,y:455},{x:365,y:310},{x:365,y:200},{x:555,y:130},
+    {x:315,y:75},{x:140,y:215},{x:315,y:425},{x:145,y:435}
+  ].map((p,i)=>({...p, id:i, tower:null}));
+
+  const TOWERS = {
+    sp:    { name:'SP狙击塔', cost:100, range:165, dmg:28, rate:0.65, color:'#38bdf8', icon:'🎯' },
+    ai:    { name:'AI激光塔', cost:140, range:145, dmg:14, rate:0.45, color:'#f472b6', icon:'🎨', slow:0.55 },
+    rufus: { name:'Rufus流量塔', cost:160, range:150, dmg:0, rate:2.5, color:'#fbbf24', icon:'💰', income:24 },
+    skill: { name:'头脑风暴炮', cost:210, range:215, dmg:56, rate:1.35, color:'#a855f7', icon:'🚀', aoe:72 }
+  };
+
+  const WAVES = [
+    { name:'Q1 淡季试探', count:10, hp:65, spd:62, reward:18, icon:'⭐' },
+    { name:'春季跟卖潮', count:14, hp:85, spd:88, reward:20, icon:'🐕' },
+    { name:'TIC/DV 审核突袭', count:14, hp:150, spd:60, reward:26, icon:'📋' },
+    { name:'Prime Day 流量洪峰', count:20, hp:165, spd:78, reward:24, icon:'🌊' },
+    { name:'75字符标题新政', count:18, hp:240, spd:68, reward:30, icon:'✂️' },
+    { name:'旺季仓储费刺客', count:22, hp:300, spd:72, reward:32, icon:'💸' },
+    { name:'黑五网一终极决战', count:26, hp:390, spd:80, reward:36, icon:'🔥' },
+    { name:'2026 协议3 终极Boss', count:12, hp:920, spd:58, reward:88, icon:'👹', boss:true }
+  ];
+
+  let money = 420, hp = 20, waveIdx = 0, waveRunning = false, spawnQueue = [], spawnCd = 0;
+  let selectedType = 'sp', enemies = [], shots = [], particles = [], fireworks = [];
+  let freezeTimer = 0, cd = { s1:0, s2:0, s3:0 }, gameEnded = false;
+  let totalKills = 0, totalEarned = 420;
+
+  function toast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.style.opacity = 1;
+    clearTimeout(el._t); el._t = setTimeout(()=>el.style.opacity=0, 2200);
+  }
+
+  document.querySelectorAll('#buildGroup .tbtn').forEach(b=>{
+    b.onclick = ()=>{
+      document.querySelectorAll('#buildGroup .tbtn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); selectedType = b.dataset.t;
+    };
+  });
+
+  // Commander Skills
+  document.getElementById('sk1').onclick = ()=>{
+    if(cd.s1>0 || !enemies.length) return;
+    cd.s1 = 16;
+    let cnt = 0;
+    enemies.forEach(e=>{ e.hp -= 160; cnt++; burst(e.x,e.y,'#fde047',8); });
+    money += cnt * 8; totalEarned += cnt * 8;
+    toast('⚡ 懒人哥算账清场！全场重创并返还预算 $' + (cnt*8));
+  };
+  document.getElementById('sk2').onclick = ()=>{
+    if(cd.s2>0) return;
+    cd.s2 = 20; freezeTimer = 4.5;
+    hp = Math.min(20, hp + 2);
+    toast('🛡️ 墨森麻麻群主护盾！账户健康+2，全场敌人冻结 4.5 秒！');
+  };
+  document.getElementById('sk3').onclick = ()=>{
+    if(cd.s3>0) return;
+    cd.s3 = 26;
+    enemies.forEach(e=>{ e.hp -= 320; burst(e.x,e.y,'#f472b6',14); });
+    for(let i=0;i<6;i++) burst(150+Math.random()*700, 100+Math.random()*320, '#38bdf8', 16);
+    toast('🎆 双V星球 × 西西群 × 流浪群援军齐射流星雨！');
+  };
+
+  document.getElementById('nextWaveBtn').onclick = ()=>{
+    if(waveRunning || waveIdx >= WAVES.length || gameEnded) return;
+    const w = WAVES[waveIdx];
+    waveIdx++;
+    waveRunning = true; spawnQueue = [];
+    for(let i=0;i<w.count;i++) spawnQueue.push({...w});
+    spawnCd = 0.2;
+    toast(`⚔️ 第 ${waveIdx} 波来袭：${w.name}`);
+  };
+
+  canvas.onclick = (ev)=>{
+    if(gameEnded) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = (ev.clientX - rect.left) * (W / rect.width);
+    const my = (ev.clientY - rect.top) * (H / rect.height);
+    const dist=p=>Math.hypot((mx-p.x)*rect.width/W,(my-p.y)*rect.height/H);for(const pad of [...PADS].sort((a,b)=>dist(a)-dist(b))){
+      if(dist(pad)<=Math.max(23,32*rect.width/W)){
+        if(!pad.tower){
+          const spec = TOWERS[selectedType];
+          if(money < spec.cost){ toast('💸 预算不足！还差 $' + (spec.cost-money)); return; }
+          money -= spec.cost;
+          pad.tower = { type:selectedType, lv:1, cd:0, ...spec };
+          burst(pad.x, pad.y, spec.color, 12);
+          toast(`✅ 已建造 ${spec.name}`);
+        } else {
+          if(pad.tower.lv >= 3){ toast('🌟 该炮塔已满级 Lv.3！'); return; }
+          const upCost = Math.round(pad.tower.cost * 0.85 * pad.tower.lv);
+          if(money < upCost){ toast(`💸 升级需 $${upCost}，当前预算不足`); return; }
+          money -= upCost;
+          pad.tower.lv++;
+          pad.tower.dmg = Math.round(pad.tower.dmg * 1.55);
+          pad.tower.range += 18;
+          if(pad.tower.income) pad.tower.income = Math.round(pad.tower.income * 1.6);
+          burst(pad.x, pad.y, '#fde047', 16);
+          toast(`⬆️ ${pad.tower.name} 升至 Lv.${pad.tower.lv}！`);
+        }
+        return;
+      }
+    }
+  };
+
+  function burst(x,y,color,n=8){
+    for(let i=0;i<n;i++){
+      const a=Math.random()*Math.PI*2, s=40+Math.random()*130;
+      particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,color,life:0.45+Math.random()*0.25,r:2.5+Math.random()*2});
+    }
+  }
+
+  function finish(win){
+    gameEnded = true;
+    const cleared=waveIdx-Number(waveRunning); const rank = win ? (hp>=18?'SSS 传奇统帅':hp>=12?'S 爆单指挥官':'A 稳健大卖') : 'B 明年再战';
+    document.getElementById('endH1').textContent = win ? '🎆 2027 零点防线大捷！' : '💥 账户健康归零，明年卷土重来！';
+    const txt = `【跨境帝国：Q4 爆单防线 2027】\n🎖️ 统帅评级：${rank}\n🛡️ 守住：${cleared}/8 波 · 健康 ${hp}/20\n⚔️ 击退威胁：${totalKills} 个\n💰 累计调度预算：$${totalEarned}\n🎉 跨境聊聊群（懒人哥 & 墨森麻麻）祝大家 2027 稳健大卖！`;
+    document.getElementById('endP').innerHTML = txt.replace(/\n/g,'<br>');
+    parent.record2027(window,document.getElementById('copyResBtn'),txt,{win,title:rank,n:cleared,hp,kills:totalKills});
+    document.getElementById('endModal').classList.remove('hidden');
+  }
+
+  let last = performance.now();
+  function loop(now){
+    const dt = Math.min(0.05, (now-last)/1000); last = now;
+    if(!gameEnded) update(dt);
+    else updateFireworks(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function updateFireworks(dt){
+    if(Math.random()<0.08) burst(120+Math.random()*720, 80+Math.random()*320, ['#fde047','#f472b6','#38bdf8','#34d399'][Math.floor(Math.random()*4)], 22);
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i]; p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=90*dt;
+      if(p.life<=0) particles.splice(i,1);
+    }
+  }
+
+  function update(dt){
+    if(freezeTimer > 0) freezeTimer -= dt;
+    ['s1','s2','s3'].forEach((k,idx)=>{
+      if(cd[k]>0) cd[k] = Math.max(0, cd[k]-dt);
+      const b = document.getElementById('sk'+(idx+1));
+      const labels = ['⚡ 懒人算账斩杀','🛡️ 墨森麻麻冻结','🎆 友群齐射流星雨'];
+      b.disabled = cd[k]>0;
+      b.textContent = cd[k]>0 ? `${labels[idx]} (${Math.ceil(cd[k])}s)` : labels[idx];
+    });
+
+    // Spawn wave
+    if(waveRunning && spawnQueue.length){
+      spawnCd -= dt;
+      if(spawnCd <= 0){
+        const e = spawnQueue.shift();
+        enemies.push({ x:PATH[0].x, y:PATH[0].y, wp:1, hp:e.hp, maxHp:e.hp, spd:e.spd, reward:e.reward, icon:e.icon, boss:!!e.boss, slowT:0 });
+        spawnCd = e.boss ? 1.4 : 0.72;
+      }
+    }
+    if(waveRunning && !spawnQueue.length && !enemies.length){
+      waveRunning = false;
+      money += 75; totalEarned += 75;
+      if(waveIdx >= WAVES.length){ finish(true); return; }
+      toast(`🎉 第 ${waveIdx} 波守住！获得跨季回款奖励 +$75`);
+    }
+
+    // Move enemies
+    for(let i=enemies.length-1;i>=0;i--){
+      const e = enemies[i];
+      if(e.slowT > 0) e.slowT -= dt;
+      const spdMult = freezeTimer > 0 ? 0.12 : (e.slowT > 0 ? 0.55 : 1);
+      const tgt = PATH[e.wp];
+      const dx = tgt.x - e.x, dy = tgt.y - e.y, d = Math.hypot(dx,dy);
+      if(d < 8){
+        e.wp++;
+        if(e.wp >= PATH.length){
+          hp -= e.boss ? 4 : 1;
+          burst(PATH[PATH.length-1].x, PATH[PATH.length-1].y, '#ef4444', 12);
+          enemies.splice(i,1);
+          if(hp <= 0){ hp = 0; finish(false); return; }
+          continue;
+        }
+      } else {
+        e.x += (dx/d)*e.spd*spdMult*dt;
+        e.y += (dy/d)*e.spd*spdMult*dt;
+      }
+      if(e.hp <= 0){
+        money += e.reward; totalEarned += e.reward; totalKills++;
+        burst(e.x, e.y, '#fbbf24', e.boss?20:7);
+        enemies.splice(i,1);
+      }
+    }
+
+    // Towers
+    for(const pad of PADS){
+      const t = pad.tower; if(!t) continue;
+      // Check Rufus buff nearby
+      let haste = 1;
+      for(const p2 of PADS){
+        if(p2.tower && p2.tower.type==='rufus' && Math.hypot(p2.x-pad.x,p2.y-pad.y) < p2.tower.range){ haste = 1.25; break; }
+      }
+      t.cd -= dt * haste;
+      if(t.type==='rufus'){
+        if(waveRunning && t.cd <= 0){
+          t.cd = t.rate; money += t.income; totalEarned += t.income;
+          burst(pad.x, pad.y, '#fbbf24', 5);
+        }
+        continue;
+      }
+      if(t.cd <= 0){
+        const target = enemies.find(e => Math.hypot(e.x-pad.x, e.y-pad.y) <= t.range);
+        if(target){
+          t.cd = t.rate;
+          shots.push({ x:pad.x, y:pad.y, tx:target.x, ty:target.y, target, dmg:t.dmg, color:t.color, aoe:t.aoe||0, slow:t.slow||0, life:0.18 });
+          if(t.aoe){
+            enemies.forEach(e2=>{ if(Math.hypot(e2.x-target.x, e2.y-target.y)<=t.aoe) e2.hp -= t.dmg; });
+            burst(target.x, target.y, t.color, 9);
+          } else {
+            target.hp -= t.dmg;
+            if(t.slow) target.slowT = 1.8;
+          }
+        }
+      }
+    }
+
+    for(let i=shots.length-1;i>=0;i--){ shots[i].life-=dt; if(shots[i].life<=0) shots.splice(i,1); }
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i]; p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+      if(p.life<=0) particles.splice(i,1);
+    }
+
+    // HUD
+    document.getElementById('moneyEl').textContent = '$' + money;
+    document.getElementById('hpEl').textContent = hp + ' / 20';
+    document.getElementById('waveEl').textContent = `第 ${waveIdx}/8 波`;
+    document.getElementById('phaseLabel').textContent = waveRunning ? WAVES[waveIdx-1].name : (waveIdx<8?'点击右下角发起下一波':'完成');
+    document.getElementById('nextWaveBtn').disabled = waveRunning;
+  }
+
+  function draw(){
+    ctx.fillStyle = '#090f22';
+    ctx.fillRect(0,0,W,H);
+
+    // Subtle grid
+    ctx.strokeStyle = 'rgba(56,189,248,0.06)';
+    for(let x=0;x<W;x+=40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for(let y=0;y<H;y+=40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+    // Path
+    ctx.strokeStyle = 'rgba(30,41,59,0.95)'; ctx.lineWidth = 42; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); PATH.forEach((p,i)=> i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke();
+    ctx.strokeStyle = 'rgba(251,191,36,0.28)'; ctx.lineWidth = 3; ctx.setLineDash([10,10]);
+    ctx.beginPath(); PATH.forEach((p,i)=> i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Base & Portal
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle='rgba(251,191,36,0.2)'; ctx.beginPath(); ctx.arc(75,360,34,0,Math.PI*2); ctx.fill();
+    ctx.font='28px sans-serif'; ctx.fillText('🏰',75,356);
+    ctx.fillStyle='#fde047'; ctx.font='bold 11px sans-serif'; ctx.fillText('跨境聊聊主仓',75,396);
+
+    ctx.fillStyle='rgba(239,68,68,0.2)'; ctx.beginPath(); ctx.arc(925,120,26,0,Math.PI*2); ctx.fill();
+    ctx.font='24px sans-serif'; ctx.fillText('🌀',925,120);
+
+    // Pads & Towers
+    for(const pad of PADS){
+      if(!pad.tower){
+        ctx.fillStyle = 'rgba(56,189,248,0.12)';
+        ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(pad.x, pad.y, 31, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.font='bold 29px sans-serif'; ctx.fillText('+', pad.x, pad.y+1);
+      } else {
+        const t = pad.tower;
+        ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.strokeStyle = t.color; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(pad.x, pad.y, 31, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.font='30px sans-serif'; ctx.fillText(t.icon, pad.x, pad.y-1);
+        ctx.fillStyle='#fde047'; ctx.font='bold 10px sans-serif'; ctx.fillText('Lv.'+t.lv, pad.x, pad.y+18);
+      }
+    }
+
+    // Enemies
+    for(const e of enemies){
+      ctx.font = (e.boss ? 30 : 22) + 'px sans-serif';
+      ctx.fillText(e.icon, e.x, e.y);
+      ctx.fillStyle='#1e293b'; ctx.fillRect(e.x-18, e.y-22, 36, 5);
+      ctx.fillStyle = freezeTimer>0 ? '#38bdf8' : '#ef4444';
+      ctx.fillRect(e.x-18, e.y-22, 36*Math.max(0,e.hp/e.maxHp), 5);
+    }
+
+    // Shots
+    for(const s of shots){
+      ctx.strokeStyle = s.color; ctx.lineWidth = s.aoe ? 4 : 2.5;
+      ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.tx, s.ty); ctx.stroke();
+    }
+
+    // Particles
+    for(const p of particles){
+      ctx.globalAlpha = Math.max(0, p.life*2);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  document.getElementById('goBtn').onclick = ()=>{
+    document.getElementById('startModal').classList.add('hidden');
+    toast('💡 点击蓝色 + 号建塔，点右下角发起第 1 波！');
+  };
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

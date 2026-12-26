@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>跨境聊聊：2027 爆单幸存者</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;}
+  body{background:#090b16;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;height:100vh;width:100vw;}
+  canvas{display:block;width:100vw;height:100vh;}
+  .hud{position:fixed;top:0;left:0;right:0;padding:12px 16px;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;z-index:10;}
+  .hud-card{background:rgba(15,23,42,.78);border:1px solid rgba(251,191,36,.35);backdrop-filter:blur(8px);border-radius:12px;padding:8px 14px;pointer-events:auto;}
+  .bar-wrap{width:180px;height:10px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:4px;}
+  .bar-hp{height:100%;background:linear-gradient(90deg,#ef4444,#f97316);transition:width .15s;}
+  .bar-xp{height:100%;background:linear-gradient(90deg,#38bdf8,#a855f7);transition:width .15s;}
+  .stat-row{display:flex;gap:14px;font-size:13px;color:#cbd5e1;align-items:center;}
+  .gold{color:#fbbf24;font-weight:700;}
+  .cyan{color:#38bdf8;font-weight:700;}
+  .danmaku-bar{position:fixed;top:68px;left:0;right:0;height:28px;pointer-events:none;overflow:hidden;z-index:9;}
+  .dm-item{position:absolute;white-space:nowrap;font-size:13px;color:rgba(254,240,138,.88);text-shadow:0 1px 4px #000;font-weight:600;}
+  .overlay{position:fixed;inset:0;background:rgba(7,10,22,.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px;}
+  .panel{background:linear-gradient(160deg,#131a33,#0c1024);border:1px solid rgba(251,191,36,.45);border-radius:20px;max-width:760px;width:100%;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.65);text-align:center;}
+  .badge{display:inline-block;background:rgba(251,191,36,.16);color:#fbbf24;border:1px solid rgba(251,191,36,.4);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700;margin-bottom:10px;}
+  h1{font-size:30px;background:linear-gradient(90deg,#fde047,#fb923c,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;}
+  .sub{color:#94a3b8;font-size:14px;line-height:1.6;margin-bottom:18px;}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0;}
+  .card{background:rgba(30,41,59,.65);border:2px solid rgba(148,163,184,.25);border-radius:14px;padding:14px;cursor:pointer;transition:.2s;text-align:left;}
+  .card:hover,.card.active{border-color:#fbbf24;background:rgba(251,191,36,.12);transform:translateY(-2px);}
+  .card h3{font-size:16px;color:#fef08a;margin-bottom:4px;}
+  .card p{font-size:12px;color:#cbd5e1;line-height:1.5;}
+  .btn{background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff;border:none;border-radius:12px;padding:12px 28px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(245,158,11,.35);transition:.2s;}
+  .btn:hover{transform:scale(1.03);filter:brightness(1.1);}
+  .btn-sec{background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:10px 18px;font-size:14px;border-radius:10px;cursor:pointer;margin-left:8px;}
+  .hidden{display:none!important;}
+  .weapons-bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:12;pointer-events:none;flex-wrap:wrap;justify-content:center;}
+  .w-chip{background:rgba(15,23,42,.82);border:1px solid rgba(56,189,248,.4);border-radius:10px;padding:5px 10px;font-size:12px;color:#e2e8f0;}
+  .boss-bar{position:fixed;top:102px;left:50%;transform:translateX(-50%);width:min(420px,86vw);background:rgba(15,23,42,.9);border:1px solid #ef4444;border-radius:12px;padding:8px 12px;z-index:15;text-align:center;}
+  .boss-fill{height:10px;background:linear-gradient(90deg,#dc2626,#f43f5e);border-radius:99px;margin-top:4px;}
+  .result-box{background:rgba(15,23,42,.8);border:1px solid rgba(251,191,36,.4);border-radius:14px;padding:16px;margin:14px 0;text-align:left;font-size:14px;line-height:1.8;}
+  .ctrl-hint{position:fixed;bottom:56px;left:16px;font-size:12px;color:#64748b;pointer-events:none;z-index:10;}
+.overlay{overflow:auto;align-items:safe center}.overlay>*{margin:auto} button{touch-action:manipulation} body:has(#cpBtn){overflow:auto}canvas{touch-action:none} @media(max-width:500px){.hud{gap:3px;padding:6px}.hud-card{padding:5px;max-width:49%}.bar-wrap{max-width:38vw}.danmaku-bar{top:96px}} </style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <div class="hud-card">
+    <div class="stat-row">
+      <span id="heroTag" class="gold">跨境聊聊主城</span>
+      <span>Lv.<b id="lvText" class="cyan">1</b></span>
+      <span>HP <b id="hpText">100/100</b></span>
+    </div>
+    <div class="bar-wrap"><div id="hpBar" class="bar-hp" style="width:100%"></div></div>
+    <div class="bar-wrap" style="height:6px;margin-top:5px;"><div id="xpBar" class="bar-xp" style="width:0%"></div></div>
+  </div>
+  <div class="hud-card">
+    <div class="stat-row">
+      <span>GMV <b id="scoreText" class="gold">$0</b></span>
+      <span>击退 <b id="killText">0</b></span>
+      <span>倒计时 <b id="timeText" class="cyan">03:00</b></span>
+      <button id="muteBtn" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:15px;" title="开关音效">🔊</button>
+    </div>
+  </div>
+</div>
+
+<div id="danmakuBar" class="danmaku-bar"></div>
+<div id="bossBox" class="boss-bar hidden">
+  <div style="font-size:13px;font-weight:700;color:#fca5a5;" id="bossName">BOSS</div>
+  <div style="background:#1e293b;border-radius:99px;overflow:hidden;"><div id="bossFill" class="boss-fill" style="width:100%"></div></div>
+</div>
+<div id="weaponsBar" class="weapons-bar"></div>
+<div class="ctrl-hint">WASD / 方向键 / 鼠标按住或触屏拖动移动 · 自动释放武器与群友 Skill</div>
+
+<!-- Start Screen -->
+<div id="startOverlay" class="overlay">
+  <div class="panel">
+    <div class="badge">🔥 跨境聊聊群（联合群主：懒人哥 &amp; 墨森麻麻）主场出品 · 联动双V星球/西西群/流浪群</div>
+    <h1>跨境聊聊：2027 爆单幸存者</h1>
+    <p class="sub">抵御 2026 差评怪、跟卖狗、TIC 审核官与协议 3 终极 Boss！坚持 3 分钟迎来 2027 零点爆单烟花！<br>升级解锁群友神技，冲上 2027 跨境战绩榜！</p>
+    <div class="grid3" id="heroGrid">
+      <div class="card active" data-hero="lanren">
+        <h3>⚡ 懒人哥（算账流）</h3>
+        <p><b>联合群主</b> · 自带「懒人算账激光」高穿透伤害，利润(GMV)获取 +25%。口头禅：“只要问就是算账！”</p>
+      </div>
+      <div class="card" data-hero="mosen">
+        <h3>🛡️ 墨森麻麻（护盾流）</h3>
+        <p><b>联合群主</b> · 自带「1号护盾轨道球」环绕击退，最大生命 +40，容错拉满！</p>
+      </div>
+      <div class="card" data-hero="oliver">
+        <h3>🚀 Oliver（AI Skill 流）</h3>
+        <p><b>头脑风暴技术担当</b> · 自带「Codex Skill 导弹」追踪轰炸，攻速 +20%，越打越爽！</p>
+      </div>
+    </div>
+    <button class="btn" id="startBtn">开启 2027 爆单之战</button>
+    <div style="margin-top:10px;font-size:12px;color:#94a3b8;">本机赛期最佳：<span id="bestRecord" class="gold">暂无记录</span></div>
+  </div>
+</div>
+
+<!-- Level Up Modal -->
+<div id="upOverlay" class="overlay hidden">
+  <div class="panel" style="max-width:680px;">
+    <div class="badge">✨ 升级！选择一项 2027 跨境神技 / 友群援军</div>
+    <h1 style="font-size:24px;">强化你的爆单配置</h1>
+    <div class="grid3" id="upGrid"></div>
+  </div>
+</div>
+
+<!-- End Modal -->
+<div id="endOverlay" class="overlay hidden">
+  <div class="panel" style="max-width:560px;">
+    <div class="badge" id="endBadge">🎆 2027 新年快乐！</div>
+    <h1 id="endTitle">成功挺进 2027！</h1>
+    <div class="result-box" id="resultBox"></div>
+    <div>
+      <button class="btn" id="copyBtn">📋 复制战绩发群炫耀</button>
+      <button class="btn-sec" id="retryBtn">再来一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  if (window === top) {
+    location.replace('../gift/new-year-2027.html#arcade');
+    return;
+  }
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let W, H, DPR = Math.min(window.devicePixelRatio || 1, 2);
+  function resize(){ W = innerWidth; H = innerHeight; canvas.width = W*DPR; canvas.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+  resize(); addEventListener('resize', resize);
+
+  // Simple WebAudio Synth
+  let audioCtx = null, muted = false;
+  function beep(freq, dur=0.07, type='triangle', vol=0.08){
+    if(muted) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    }catch(e){}
+  }
+  document.getElementById('muteBtn').onclick = () => {
+    muted = !muted;
+    document.getElementById('muteBtn').textContent = muted ? '🔇' : '🔊';
+  };
+
+  // Danmaku ticker
+  const dmLines = [
+    '跨境聊聊群联合群主墨森麻麻 & 懒人哥祝大家 2027 爆单！',
+    '懒人哥：只要问就是算账，给我把差评怪全清了！',
+    '双V星球（Vae & Victory）空投精准狙击支援！',
+    '西西群（西西酱）社媒化爆裂主图 CTR 暴涨！',
+    '流浪群（Albus Zhou）：不死库、安全回款！',
+    '团宠小耶：欧洲清关一路绿灯，冲鸭！',
+    '深圳-老马：亚马逊的尽头是玄学，暴击拉满！',
+    '告别 TIC 审核、告别协议 3，挺进 2027！',
+    '名字起得越低调单量越高，日耗 1300 刀火力全开！'
+  ];
+  const dmBar = document.getElementById('danmakuBar');
+  function spawnDM(text){
+    const el = document.createElement('div');
+    el.className = 'dm-item';
+    el.textContent = text || dmLines[Math.floor(Math.random()*dmLines.length)];
+    el.style.top = (Math.random()*8) + 'px';
+    el.style.left = W + 'px';
+    dmBar.appendChild(el);
+    let x = W;
+    const spd = 1.6 + Math.random()*1.2;
+    const t = setInterval(()=>{
+      x -= spd; el.style.left = x + 'px';
+      if(x < -420){ clearInterval(t); el.remove(); }
+    }, 16);
+  }
+
+  // Hero Selection
+  let selectedHero = 'lanren';
+  document.querySelectorAll('#heroGrid .card').forEach(c=>{
+    c.onclick = ()=>{
+      document.querySelectorAll('#heroGrid .card').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active'); selectedHero = c.dataset.hero;
+    };
+  });
+
+  const bestKey = parent.storageKey('best');
+  function updateBestDisplay(){
+    const b = parent.store27.getItem(bestKey);
+    document.getElementById('bestRecord').textContent = b ? b : '暂无记录';
+  }
+  updateBestDisplay();
+
+  // Upgrade catalog
+  const UPGRADES = [
+    { id:'laser', name:'⚡ 懒人算账激光', desc:'高穿透金色激光，升级增加激光数量与伤害' },
+    { id:'shield', name:'🛡️ 墨森麻麻护盾', desc:'环绕护体光球击退敌人，升级增加球数与转速' },
+    { id:'missile', name:'🚀 Oliver Skill导弹', desc:'追踪敌人触发范围爆破，升级加发数与威力' },
+    { id:'sniper', name:'🎯 双V精准狙击', desc:'双V星球援军：超高暴击点杀血厚怪与 Boss' },
+    { id:'nova', name:'🎨 西西社媒冲击波', desc:'西西群援军：周期释放全屏高CTR爆裂震荡波' },
+    { id:'cash', name:'💰 流浪群现金流', desc:'流浪群援军：立即回满 35% 血量并永久提升回血与移速' },
+    { id:'magnet', name:'🧲 达哥工具魔方', desc:'跨境乐趣园神器：大幅扩大美金经验拾取范围 +15% GMV' }
+  ];
+
+  // Game State
+  let running = false, paused = false;
+  let player, enemies, bullets, gems, particles, floats, fireworks;
+  let elapsed, totalDur = 180, kills, gmv, spawnTimer, dmTimer, bossStage;
+  const keys = {};
+  let pointer = { active:false, x:0, y:0 };
+
+  addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+  addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+  canvas.addEventListener('pointerdown', e => { pointer.active = true; pointer.x = e.clientX; pointer.y = e.clientY; });
+  canvas.addEventListener('pointermove', e => { if(pointer.active){ pointer.x = e.clientX; pointer.y = e.clientY; } });
+  addEventListener('pointercancel',()=>pointer.active=false);addEventListener('pointerup', () => pointer.active = false);
+
+  function initGame(){
+    const isMosen = selectedHero === 'mosen';
+    const isLanren = selectedHero === 'lanren';
+    const isOliver = selectedHero === 'oliver';
+    player = {
+      x:0, y:0, r:16,
+      hp: isMosen ? 140 : 100, maxHp: isMosen ? 140 : 100,
+      speed: 230, lv:1, xp:0, nextXp:30,
+      gmvMult: isLanren ? 1.25 : 1,
+      cdr: isOliver ? 0.8 : 1,
+      magnet: 95, regen: 0.4,
+      invuln: 0,
+      weapons: {
+        laser: isLanren ? 1 : 0,
+        shield: isMosen ? 1 : 0,
+        missile: isOliver ? 1 : 0,
+        sniper: 0, nova: 0
+      },
+      timers: { laser:0, missile:0, sniper:0, nova:0 },
+      shieldAngle: 0
+    };
+    enemies = []; bullets = []; gems = []; particles = []; floats = []; fireworks = [];
+    elapsed = 0; kills = 0; gmv = 0; spawnTimer = 0; dmTimer = 2; bossStage = 0;
+    document.getElementById('heroTag').textContent = isLanren ? '⚡ 懒人哥(联合群主)' : isMosen ? '🛡️ 墨森麻麻(联合群主)' : '🚀 Oliver(头脑风暴)';
+    document.getElementById('bossBox').classList.add('hidden');
+    updateWeaponsBar();
+    running = true; paused = false;
+    spawnDM('🎮 2027 爆单幸存者开启！跨境聊聊群主城全员出击！');
+  }
+
+  function updateWeaponsBar(){
+    const bar = document.getElementById('weaponsBar');
+    bar.innerHTML = '';
+    const map = { laser:'⚡懒人激光', shield:'🛡️墨森护盾', missile:'🚀Skill导弹', sniper:'🎯双V狙击', nova:'🎨西西冲击波' };
+    Object.entries(player.weapons).forEach(([k,v])=>{
+      if(v>0){
+        const d = document.createElement('div');
+        d.className = 'w-chip';
+        d.textContent = `${map[k]} Lv.${v}`;
+        bar.appendChild(d);
+      }
+    });
+  }
+
+  function spawnEnemy(isBoss=false, bossInfo=null){
+    const ang = Math.random()*Math.PI*2;
+    const dist = Math.max(W,H)*0.6 + 60;
+    const x = player.x + Math.cos(ang)*dist;
+    const y = player.y + Math.sin(ang)*dist;
+    if(isBoss){
+      enemies.push({
+        x, y, r:34, hp:bossInfo.hp, maxHp:bossInfo.hp, speed:bossInfo.spd,
+        dmg:20, color:'#ef4444', icon:bossInfo.icon, name:bossInfo.name, isBoss:true, xp:120, gmv:8888
+      });
+      document.getElementById('bossBox').classList.remove('hidden');
+      document.getElementById('bossName').textContent = '⚠️ BOSS 降临：' + bossInfo.name;
+      spawnDM('⚠️ 警告！' + bossInfo.name + ' 来袭！跨境聊聊群全员集火！');
+      beep(140, 0.35, 'sawtooth', 0.14);
+      return;
+    }
+    const t = elapsed / totalDur;
+    const r = Math.random();
+    let type;
+    if(r < 0.45) type = { icon:'⭐', name:'1星差评', r:14, hp:18+t*55, spd:92+t*40, dmg:8, color:'#f43f5e', xp:8, gmv:120 };
+    else if(r < 0.72) type = { icon:'🐕', name:'跟卖狗', r:13, hp:14+t*40, spd:138+t*45, dmg:10, color:'#fb923c', xp:10, gmv:180 };
+    else if(r < 0.9) type = { icon:'🚩', name:'小红旗', r:17, hp:38+t*90, spd:76+t*25, dmg:14, color:'#dc2626', xp:16, gmv:320 };
+    else type = { icon:'💸', name:'仓储费刺客', r:20, hp:65+t*130, spd:65+t*20, dmg:16, color:'#a855f7', xp:24, gmv:550 };
+    enemies.push({ x, y, ...type,speed:type.spd*.86, maxHp:type.hp, isBoss:false });
+  }
+
+  function addFloat(x, y, text, color='#fde047'){
+    floats.push({ x, y, text, color, life:0.75, vy:-42 });
+  }
+  function burst(x, y, color, n=8){
+    for(let i=0;i<n;i++){
+      const a = Math.random()*Math.PI*2, s = 40+Math.random()*140;
+      particles.push({ x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, color, life:0.4+Math.random()*0.3, r:2+Math.random()*3 });
+    }
+  }
+
+  function showLevelUp(){
+    paused = true;
+    beep(660, 0.1, 'triangle', 0.1); setTimeout(()=>beep(880, 0.15, 'triangle', 0.1), 90);
+    const pool = [...UPGRADES].sort(()=>Math.random()-0.5).slice(0,3);
+    const grid = document.getElementById('upGrid');
+    grid.innerHTML = '';
+    pool.forEach(u=>{
+      const cur = player.weapons[u.id] || 0;
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `<h3>${u.name} ${cur?`(Lv.${cur}→${cur+1})`:'(NEW)'}</h3><p>${u.desc}</p>`;
+      div.onclick = ()=>{
+        if(u.id==='cash'){
+          player.maxHp += 15; player.hp = Math.min(player.maxHp, player.hp + player.maxHp*0.35);
+          player.regen += 0.6; player.speed += 14;
+        } else if(u.id==='magnet'){
+          player.magnet += 55; player.gmvMult += 0.15;
+        } else {
+          player.weapons[u.id] = (player.weapons[u.id]||0) + 1;
+        }
+        updateWeaponsBar();
+        document.getElementById('upOverlay').classList.add('hidden');
+        paused = false;
+      };
+      grid.appendChild(div);
+    });
+    document.getElementById('upOverlay').classList.remove('hidden');
+  }
+
+  function endGame(win){
+    running = false;
+    const title = win
+      ? (gmv > 80000 ? '👑 2027 亚马逊传奇大卖' : '🔥 跨境聊聊群爆单战神')
+      : (elapsed > 100 ? '💪 Q4 顽强活下来的卖家' : '🌱 2027 蓄力新星');
+    document.getElementById('endBadge').textContent = win ? '🎆 零点已到！2027 新年快乐！' : '💥 店铺被冲垮了，但 2027 还能卷土重来！';
+    document.getElementById('endTitle').textContent = title;
+    const mins = Math.floor(elapsed/60), secs = Math.floor(elapsed%60);
+    const summary = `【跨境聊聊：2027爆单幸存者】\n🏆 称号：${title}\n💰 2027 战绩 GMV：$${Math.floor(gmv).toLocaleString()}\n⚔️ 击退差评/跟卖/审核怪：${kills} 只\n⏱️ 坚持时长：${mins}分${secs}秒（Lv.${player.lv}）\n🎉 跨境聊聊群（懒人哥 & 墨森麻麻）祝大家 2027 爆单暴富！`;
+    document.getElementById('resultBox').innerHTML = summary.replace(/\n/g,'<br>');
+    const prev = parseInt(parent.store27.getItem(bestKey+'_num')||'0',10);
+    if(!parent.closed2027() && Math.floor(gmv) > prev){
+      parent.store27.setItem(bestKey+'_num', String(Math.floor(gmv)));
+      parent.store27.setItem(bestKey, `$${Math.floor(gmv).toLocaleString()} (${title})`);
+      updateBestDisplay();
+    }
+    parent.record2027(window,document.getElementById('copyBtn'),summary,{win,title,n:Math.floor(gmv),time:Math.floor(elapsed),kills});
+    document.getElementById('endOverlay').classList.remove('hidden');
+  }
+
+  function nearestEnemy(){
+    let best=null, bd=1e9;
+    for(const e of enemies){
+      const d = Math.hypot(e.x-player.x, e.y-player.y);
+      if(d<bd){ bd=d; best=e; }
+    }
+    return best;
+  }
+
+  let lastT = performance.now();
+  function loop(now){
+    const dt = Math.min(0.05, (now - lastT)/1000); lastT = now;
+    if(running && !paused) update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  function update(dt){
+    elapsed += dt;
+    if(elapsed >= totalDur){ endGame(true); return; }
+
+    // Boss schedule at 60s, 120s, 155s
+    if(elapsed > 55 && bossStage === 0){ bossStage=1; spawnEnemy(true,{name:'TIC/DV 审核官', hp:650, spd:82, icon:'📋'}); }
+    if(elapsed > 110 && bossStage === 1){ bossStage=2; spawnEnemy(true,{name:'75字符标题巨兽', hp:1200, spd:88, icon:'✂️'}); }
+    if(elapsed > 150 && bossStage === 2){ bossStage=3; spawnEnemy(true,{name:'协议 3 终极裁判', hp:2000, spd:95, icon:'👹'}); }
+
+    // Danmaku
+    dmTimer -= dt;
+    if(dmTimer <= 0){ spawnDM(); dmTimer = 5.5 + Math.random()*3; }
+
+    // Movement
+    let dx=0, dy=0;
+    if(keys['w']||keys['arrowup']) dy-=1;
+    if(keys['s']||keys['arrowdown']) dy+=1;
+    if(keys['a']||keys['arrowleft']) dx-=1;
+    if(keys['d']||keys['arrowright']) dx+=1;
+    if(dx===0 && dy===0 && pointer.active){
+      const vx = pointer.x - W/2, vy = pointer.y - H/2;
+      const len = Math.hypot(vx,vy);
+      if(len > 14){ dx = vx/len; dy = vy/len; }
+    }
+    if(dx||dy){
+      const l = Math.hypot(dx,dy);
+      player.x += (dx/l)*player.speed*dt;
+      player.y += (dy/l)*player.speed*dt;
+    }
+    player.hp = Math.min(player.maxHp, player.hp + player.regen*dt);
+    if(player.invuln > 0) player.invuln -= dt;
+
+    // Spawn regular enemies
+    spawnTimer -= dt;
+    if(spawnTimer <= 0){
+      const count = 1 + Math.floor(elapsed/52);
+      for(let i=0;i<count;i++) spawnEnemy(false);
+      spawnTimer = Math.max(0.28, 1.1 - elapsed*0.0036);
+    }
+
+    // Weapons
+    const w = player.weapons;
+    // 1. Laser
+    if(w.laser > 0){
+      player.timers.laser -= dt;
+      if(player.timers.laser <= 0){
+        player.timers.laser = Math.max(0.32, (0.95 - w.laser*0.08)*player.cdr);
+        const tgt = nearestEnemy();
+        const baseA = tgt ? Math.atan2(tgt.y-player.y, tgt.x-player.x) : Math.random()*Math.PI*2;
+        const shots = Math.min(5, 1 + Math.floor(w.laser/2));
+        for(let i=0;i<shots;i++){
+          const a = baseA + (i - (shots-1)/2)*0.18;
+          bullets.push({ x:player.x, y:player.y, vx:Math.cos(a)*540, vy:Math.sin(a)*540, r:6, dmg:18+w.laser*9, pierce:2+w.laser, color:'#fde047', life:1.2, type:'laser' });
+        }
+        beep(520, 0.05, 'triangle', 0.04);
+      }
+    }
+    // 2. Missile
+    if(w.missile > 0){
+      player.timers.missile -= dt;
+      if(player.timers.missile <= 0){
+        player.timers.missile = Math.max(0.55, (1.4 - w.missile*0.1)*player.cdr);
+        const shots = Math.min(4, w.missile);
+        for(let i=0;i<shots;i++){
+          const a = Math.random()*Math.PI*2;
+          bullets.push({ x:player.x, y:player.y, vx:Math.cos(a)*280, vy:Math.sin(a)*280, r:8, dmg:24+w.missile*12, pierce:1, color:'#38bdf8', life:2.2, type:'missile', aoer:55+w.missile*8 });
+        }
+        beep(360, 0.06, 'sine', 0.05);
+      }
+    }
+    // 3. Sniper (双V)
+    if(w.sniper > 0){
+      player.timers.sniper -= dt;
+      if(player.timers.sniper <= 0){
+        player.timers.sniper = Math.max(0.55, (1.5 - w.sniper*0.12)*player.cdr);
+        const tgt = enemies.reduce((a,b)=> (!a || b.hp>a.hp)?b:a, null);
+        if(tgt){
+          const a = Math.atan2(tgt.y-player.y, tgt.x-player.x);
+          bullets.push({ x:player.x, y:player.y, vx:Math.cos(a)*760, vy:Math.sin(a)*760, r:7, dmg:55+w.sniper*28, pierce:1, color:'#f472b6', life:1.1, type:'sniper' });
+          beep(780, 0.06, 'square', 0.04);
+        }
+      }
+    }
+    // 4. Nova (西西)
+    if(w.nova > 0){
+      player.timers.nova -= dt;
+      if(player.timers.nova <= 0){
+        player.timers.nova = Math.max(1.8, (3.8 - w.nova*0.3)*player.cdr);
+        const rad = 135 + w.nova*24;
+        particles.push({ x:player.x, y:player.y, ring:true, r:10, maxR:rad, color:'#ec4899', life:0.35 });
+        enemies.forEach(e=>{
+          if(Math.hypot(e.x-player.x, e.y-player.y) < rad){
+            hitEnemy(e, 26+w.nova*14, '#f472b6');
+          }
+        });
+        beep(240, 0.14, 'sine', 0.07);
+      }
+    }
+    // 5. Shield Orbit (墨森麻麻)
+    if(w.shield > 0){
+      player.shieldAngle += (2.6 + w.shield*0.4)*dt;
+      const orbs = Math.min(6, 1 + w.shield);
+      const rad = 66 + w.shield*5;
+      for(let i=0;i<orbs;i++){
+        const a = player.shieldAngle + (Math.PI*2/orbs)*i;
+        const ox = player.x + Math.cos(a)*rad, oy = player.y + Math.sin(a)*rad;
+        for(const e of enemies){
+          if(Math.hypot(e.x-ox, e.y-oy) < e.r + 12){
+            if(!e.shCd || e.shCd <= 0){
+              hitEnemy(e, 14+w.shield*7, '#34d399');
+              e.shCd = 0.35;
+              const ka = Math.atan2(e.y-player.y, e.x-player.x);
+              e.x += Math.cos(ka)*18; e.y += Math.sin(ka)*18;
+            }
+          }
+        }
+      }
+    }
+
+    // Update bullets
+    for(let i=bullets.length-1;i>=0;i--){
+      const b = bullets[i];
+      b.life -= dt;
+      if(b.type==='missile'){
+        const t = nearestEnemy();
+        if(t){
+          const a = Math.atan2(t.y-b.y, t.x-b.x);
+          b.vx += Math.cos(a)*720*dt; b.vy += Math.sin(a)*720*dt;
+          const sp = Math.hypot(b.vx,b.vy);
+          if(sp>360){ b.vx=b.vx/sp*360; b.vy=b.vy/sp*360; }
+        }
+      }
+      b.x += b.vx*dt; b.y += b.vy*dt;
+      let hit = false;
+      for(const e of enemies){
+        if(Math.hypot(e.x-b.x, e.y-b.y) < e.r + b.r){
+          if(b.type==='missile'){
+            burst(b.x, b.y, '#38bdf8', 10);
+            enemies.forEach(e2=>{ if(Math.hypot(e2.x-b.x, e2.y-b.y) < b.aoer) hitEnemy(e2, b.dmg, '#38bdf8'); });
+          } else {
+            hitEnemy(e, b.dmg, b.color);
+          }
+          b.pierce--; hit = true;
+          if(b.pierce <= 0) break;
+        }
+      }
+      if(b.life <= 0 || b.pierce <= 0) bullets.splice(i,1);
+    }
+
+    // Update enemies
+    let activeBoss = null;
+    for(let i=enemies.length-1;i>=0;i--){
+      const e = enemies[i];
+      if(e.shCd > 0) e.shCd -= dt;
+      const a = Math.atan2(player.y-e.y, player.x-e.x);
+      e.x += Math.cos(a)*e.speed*dt;
+      e.y += Math.sin(a)*e.speed*dt;
+      if(e.isBoss) activeBoss = e;
+      if(Math.hypot(e.x-player.x, e.y-player.y) < e.r + player.r - 2){
+        if(player.invuln <= 0){
+          player.hp -= e.dmg;
+          player.invuln = 0.45;
+          burst(player.x, player.y, '#ef4444', 6);
+          beep(150, 0.08, 'sawtooth', 0.08);
+          if(player.hp <= 0){ player.hp = 0; endGame(false); return; }
+        }
+      }
+      if(e.hp <= 0){
+        kills++;
+        const earn = Math.round(e.gmv * player.gmvMult);
+        gmv += earn;
+        gems.push({ x:e.x, y:e.y, xp:e.xp, gold:e.isBoss });
+        burst(e.x, e.y, e.color, e.isBoss ? 26 : 8);
+        if(e.isBoss){
+          addFloat(e.x, e.y, '💥 BOSS 击破！+$'+earn, '#fde047');
+          spawnDM('🎉 漂亮！' + e.name + ' 已被击败！GMV 暴涨！');
+        }
+        enemies.splice(i,1);
+      }
+    }
+    if(activeBoss){
+      document.getElementById('bossBox').classList.remove('hidden');
+      document.getElementById('bossFill').style.width = Math.max(0, activeBoss.hp/activeBoss.maxHp*100) + '%';
+    } else {
+      document.getElementById('bossBox').classList.add('hidden');
+    }
+
+    // Gems
+    for(let i=gems.length-1;i>=0;i--){
+      const g = gems[i];
+      const d = Math.hypot(player.x-g.x, player.y-g.y);
+      if(d < player.magnet){
+        const a = Math.atan2(player.y-g.y, player.x-g.x);
+        g.x += Math.cos(a)*460*dt; g.y += Math.sin(a)*460*dt;
+      }
+      if(d < player.r + 12){
+        player.xp += g.xp;
+        beep(880, 0.03, 'sine', 0.03);
+        gems.splice(i,1);
+        if(player.xp >= player.nextXp){
+          player.xp -= player.nextXp;
+          player.lv++;
+          player.nextXp = Math.round(player.nextXp * 1.35 + 15);
+          showLevelUp();
+        }
+      }
+    }
+
+    // Particles & Floats
+    for(let i=particles.length-1;i>=0;i--){
+      const p = particles[i]; p.life -= dt;
+      if(p.ring){ p.r += (p.maxR - p.r)*10*dt; }
+      else { p.x += p.vx*dt; p.y += p.vy*dt; }
+      if(p.life <= 0) particles.splice(i,1);
+    }
+    for(let i=floats.length-1;i>=0;i--){
+      const f = floats[i]; f.life -= dt; f.y += f.vy*dt;
+      if(f.life <= 0) floats.splice(i,1);
+    }
+
+    // HUD
+    document.getElementById('lvText').textContent = player.lv;
+    document.getElementById('hpText').textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
+    document.getElementById('hpBar').style.width = (player.hp/player.maxHp*100)+'%';
+    document.getElementById('xpBar').style.width = Math.min(100, player.xp/player.nextXp*100)+'%';
+    document.getElementById('scoreText').textContent = '$' + Math.floor(gmv).toLocaleString();
+    document.getElementById('killText').textContent = kills;
+    const rem = Math.max(0, totalDur - elapsed);
+    document.getElementById('timeText').textContent = `${String(Math.floor(rem/60)).padStart(2,'0')}:${String(Math.floor(rem%60)).padStart(2,'0')}`;
+  }
+
+  function hitEnemy(e, dmg, color){
+    e.hp -= dmg;
+    addFloat(e.x + (Math.random()-0.5)*16, e.y - 12, '-' + Math.round(dmg), color);
+  }
+
+  function render(){
+    ctx.fillStyle = '#090b16';
+    ctx.fillRect(0,0,W,H);
+    if(!player) return;
+
+    const camX = player.x - W/2, camY = player.y - H/2;
+    ctx.save();
+    ctx.translate(-camX, -camY);
+
+    // Neon Grid
+    const gs = 64;
+    const sx = Math.floor(camX/gs)*gs, sy = Math.floor(camY/gs)*gs;
+    ctx.strokeStyle = 'rgba(56,189,248,0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for(let x=sx; x<camX+W+gs; x+=gs){ ctx.moveTo(x, camY); ctx.lineTo(x, camY+H); }
+    for(let y=sy; y<camY+H+gs; y+=gs){ ctx.moveTo(camX, y); ctx.lineTo(camX+W, y); }
+    ctx.stroke();
+
+    // Gems
+    for(const g of gems){
+      ctx.fillStyle = g.gold ? '#fbbf24' : '#38bdf8';
+      ctx.beginPath(); ctx.arc(g.x, g.y, g.gold?7:4.5, 0, Math.PI*2); ctx.fill();
+    }
+
+    // Shield Orbs
+    if(player.weapons.shield > 0){
+      const orbs = Math.min(6, 1 + player.weapons.shield);
+      const rad = 66 + player.weapons.shield*5;
+      for(let i=0;i<orbs;i++){
+        const a = player.shieldAngle + (Math.PI*2/orbs)*i;
+        const ox = player.x + Math.cos(a)*rad, oy = player.y + Math.sin(a)*rad;
+        ctx.fillStyle = '#34d399';
+        ctx.shadowColor = '#34d399'; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.arc(ox, oy, 9, 0, Math.PI*2); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    // Enemies
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for(const e of enemies){
+      ctx.fillStyle = e.color;
+      ctx.globalAlpha = 0.25;
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r+4, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.font = (e.isBoss ? 34 : 20) + 'px sans-serif';
+      ctx.fillText(e.icon, e.x, e.y);
+      if(e.hp < e.maxHp){
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(e.x-16, e.y-e.r-8, 32, 4);
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(e.x-16, e.y-e.r-8, 32*(e.hp/e.maxHp), 4);
+      }
+    }
+
+    // Bullets
+    for(const b of bullets){
+      ctx.fillStyle = b.color;
+      ctx.shadowColor = b.color; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // Player
+    ctx.fillStyle = player.invuln > 0 ? '#fca5a5' : '#fbbf24';
+    ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 16;
+    ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.font = '20px sans-serif';
+    ctx.fillText(selectedHero==='lanren'?'⚡':selectedHero==='mosen'?'🛡️':'🚀', player.x, player.y);
+
+    // Particles
+    for(const p of particles){
+      ctx.globalAlpha = Math.max(0, p.life*2);
+      if(p.ring){
+        ctx.strokeStyle = p.color; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.stroke();
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Floating Damage
+    ctx.font = 'bold 13px sans-serif';
+    for(const f of floats){
+      ctx.globalAlpha = Math.max(0, f.life*1.4);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+  }
+
+  document.getElementById('startBtn').onclick = ()=>{
+    document.getElementById('startOverlay').classList.add('hidden');
+    initGame();
+  };
+  document.getElementById('retryBtn').onclick = ()=>{
+    document.getElementById('endOverlay').classList.add('hidden');
+    initGame();
+  };
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
