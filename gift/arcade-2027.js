@@ -669,7 +669,6 @@ window.__NY27_MBTI_PORTRAITS={"EARD": "ny27/mbti/EARD.webp", "EARV": "ny27/mbti/
         <div class="mbti-mode-row">
           <button type="button" class="${mode===50?'on':''}" id="m50">50题专业版</button>
           <button type="button" class="${mode===12?'on':''}" id="m12">12题极速版</button>
-          <button type="button" id="mDemo" style="border-color:rgba(34,229,255,0.5);color:#22e5ff;">查看人格档案示例</button>
         </div>
         <div class="mbti-progress"><div class="mbti-progress-fill" style="width:${Math.max(4, pct)}%"></div></div>
         <h1 class="mbti-q-title">${item.q}</h1>
@@ -683,7 +682,6 @@ window.__NY27_MBTI_PORTRAITS={"EARD": "ny27/mbti/EARD.webp", "EARV": "ny27/mbti/
     `;
     document.getElementById('m50').onclick = ()=> startQuiz(50);
     document.getElementById('m12').onclick = ()=> startQuiz(12);
-    document.getElementById('mDemo').onclick = ()=> { dim = {E:6,I:22,A:16,O:14,R:12,S:16,V:14,D:15}; showResult(); };
     document.getElementById('optA').onclick = ()=> pick(item.dA);
     document.getElementById('optB').onclick = ()=> pick(item.dB);
     document.getElementById('optC').onclick = ()=> pick(item.dC);
@@ -769,13 +767,12 @@ window.__NY27_MBTI_PORTRAITS={"EARD": "ny27/mbti/EARD.webp", "EARV": "ny27/mbti/
     document.getElementById('qRedo').onclick = ()=> startQuiz(mode);
   }
 
-  window.__NY27_SHOW_MBTI_DEMO = () => { dim = {E:6,I:22,A:16,O:14,R:12,S:16,V:14,D:15}; showResult(); };
   startQuiz(50);
 })();
 
   window.storageKey = storageKey;
   window.closed2027 = closed;
-function openTarotReport(previewMode,list){
+function openTarotReport(list){
     const total = list.length;
     const cTop = list.filter(x => cards[x.i][0] === '上上签').length;
     const cUp = list.filter(x => cards[x.i][0] === '上签').length;
@@ -794,14 +791,14 @@ function openTarotReport(previewMode,list){
     const guard = cLow > 0 ? `曾抽到的 ${cLow} 支警示签已帮你提前化解 2027 的库存与审核暗礁——逢凶化吉，合规绿灯！`
       : '全年账户健康稳如泰山，TIC/DV 审核与品牌备案顺遂，跟卖与小红旗统统绕道。';
     const ally = '贵人宫大亮！在跨境聊聊群与友群联动中极易遇见点拨你的关键同行，AI + Skill 事半功倍。';
-    const badge=previewMode?'塔罗预演 · 独立三签 · 仅供娱乐':'元旦塔罗 · 本机签册 · 仅供娱乐';
+    const badge='✦ 2027 零点正式版 · 塔罗 × 卦象终极算命总报告 ✦';
     const safe=document.createElement('span');safe.textContent=who;
     const tm = el('tarotModal');
     tm.innerHTML = `
       <div style="text-align:center;">
         <div style="font-size:12px;letter-spacing:2px;color:#ff3b5c;font-weight:700;">${badge}</div>
         <h2 style="margin:8px 0 4px;font-size:22px;color:#fff;">${arcana}</h2>
-        <div style="font-size:13px;color:#cbd5e1;">${safe.innerHTML} · 本次集签 <b style="color:#ff3b5c;">${total}</b> 支 · 综合运势 <b style="color:#22e5ff;">${score} 分</b></div>
+        <div style="font-size:13px;color:#cbd5e1;">${safe.innerHTML} · 累计集签 <b style="color:#ff3b5c;">${total}</b> 支 · 综合运势 <b style="color:#22e5ff;">${score} 分</b></div>
         <div style="font-size:12px;color:#94a3b8;margin-top:6px;">核心签阵：${topCards}</div>
       </div>
       <div class="t-grid">
@@ -815,16 +812,16 @@ function openTarotReport(previewMode,list){
       </div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <button class="gold" id="tPoster">保存塔罗运势海报</button>
-        <button id="tCopy">复制报告</button>
+        <button id="tCopy">复制报告发群</button>
         <button onclick="this.closest('dialog').close()">关闭</button>
       </div>
     `;
-    if(!tm.open)tm.showModal();if(previewMode)btn(tm,'再来一次',deal);tm.scrollTop=0;
-    const shareTxt = `【${badge}】 【2027 卖家塔罗×卦象终极运势报告】\n命盘：${arcana}（综合 ${score} 分）\n${safe.innerHTML} · 本次集签 ${total} 支\n财帛宫：${wealth}\n官禄宫：${career}\n开运色：${luckyColor} · 爆发月：${luckyMonth}`;
+    if(!tm.open)tm.showModal();tm.scrollTop=0;
+    const shareTxt = `【2027 卖家塔罗×卦象终极运势报告】\n命盘：${arcana}（综合 ${score} 分）\n${who} · 累计集签 ${total} 支\n财帛宫：${wealth}\n官禄宫：${career}\n开运色：${luckyColor} · 爆发月：${luckyMonth}`;
     el('tCopy').onclick=async()=>{try{await navigator.clipboard.writeText(shareTxt);el('tCopy').textContent='已复制'}catch{prompt('复制报告',shareTxt)}};
     el('tPoster').onclick = () => {
       tm.close();
-      poster27(previewMode?'塔罗预演':'元旦塔罗', `${arcana} · ${score}分`, [
+      poster27('2027 塔罗运势总报告', `${arcana} · ${score}分`, [
         `集签 ${total} 支 · 核心签阵：${topCards}`,
         `财帛宫：${wealth}`, `官禄宫：${career}`,
         `开运色：${luckyColor} · 爆发月：${luckyMonth}`
@@ -846,30 +843,11 @@ window.result=(w,b,txt,x)=>{
  btn(wrap,'保存战绩海报',()=>poster27(name,x.title,lines,Date.now(),true)).style='display:block;background:#ffda95;border:none;padding:10px 18px;margin:8px auto;border-radius:24px;color:#251235'
  b.onclick=async()=>{try{await navigator.clipboard.writeText(txt);b.textContent='已复制'}catch{b.textContent='复制失败，可保存海报'}}
 }
-const tm=el('tarotModal')
-function deal(){
- const deck=cards.map((_,i)=>i),picked=[]
- tm.innerHTML='<button style="float:right" onclick="this.closest(\'dialog\').close()">关闭</button><h2>星夜塔罗</h2><p>预演 · 翻开三张牌，不计入签册</p><div id="spread"></div><button id="again">重新洗牌</button> '
- el('again').onclick=deal
- for(let j=0;j<6;j++){
- const i=deck.splice(Math.floor(R()*deck.length),1)[0]
- const b=btn(el('spread'),'✧',()=>{
- if(picked.length===3)return
- b.disabled=true;b.textContent=cards[i][1];picked.push({i})
- if(picked.length===3){
- all('#spread button').forEach(x=>x.disabled=true)
- btn(tm,'查看塔罗报告',()=>openTarotReport(true,picked),'gold').id='reveal'
- }
- })
- b.setAttribute('aria-label','翻牌 '+(j+1))
- }
- if(!tm.open)tm.showModal()
-}
-el('tarot').onclick=el('practice').onclick=deal
 el('report').onclick=()=>{
- if(Date.now()<target)return toast('北京时间元旦零点开放，可先预演')
- if(!get(listKey()).length)return toast('请先抽一支开运签')
- openTarotReport(false,get(listKey()))
+ if(Date.now()<target)return toast('北京时间 2027 年 1 月 1 日零点开放')
+ const list=get(listKey())
+ if(!list.length)return toast('请先抽一支开运签')
+ openTarotReport(list)
 }
 
   identity();
@@ -955,7 +933,7 @@ const labelNick=()=>{
  el('nick').value=who
 }
 labelNick()
-el('identity').addEventListener('change',()=>{labelNick();el('publish').checked=false;el('publish').onchange?.()})
+el('identity').addEventListener('change',labelNick)
 el('identity').append(el('now'))
 el('identity').append(el('scope'))
 el('now').textContent='北京时间'

@@ -1,9 +1,9 @@
 // Static text only. Positions are the original one-based source numbers.
 (()=>{
-  const stream=el('stream'), real=new Set(), preview=new Set();
+  const stream=el('stream'), real=new Set();
   let pool, timer, lane=0, busy=()=>false, away=false, previous;
   const active=()=>pool&&dan&&!view&&!document.hidden&&!away;
-  const remaining=()=>(sim||target)-Date.now();
+  const remaining=()=>target-Date.now();
   function eligible(n,ms){
     if(n===25)return ms>0&&ms<=3000;
     if(n===23||n===24)return ms>3000&&ms<=60000;
@@ -20,7 +20,7 @@
   }
   // Draw uniformly from unused positions. Keep history across phase changes.
   function draw(ms){
-    const played=sim?preview:real;
+    const played=real;
     const available=pool.filter(n=>eligible(n,ms));
     let choices=available.filter(n=>!played.has(n));
     if(!choices.length){
@@ -70,7 +70,6 @@
   }
   window.presets2027={yieldToHuman:reset,setBusyCheck:fn=>busy=fn};
   for(const b of all('nav button,#toggle'))b.addEventListener('click',reset);
-  el('preview').addEventListener('click',()=>{preview.clear();reset()});
   document.addEventListener('visibilitychange',reset);
   addEventListener('pagehide',()=>{away=true;reset()});
   addEventListener('pageshow',()=>{away=false;reset()});

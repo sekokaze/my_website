@@ -6,14 +6,17 @@
   const base='https://rezqqvbuhiyzulicjstd.supabase.co';
   const active=()=>dan&&!view&&!document.hidden&&navigator.onLine;
   function label(){
-    consent.disabled=!!sim||!!button.disabled;
+    consent.disabled=!!button.disabled;
     el('publishNote').hidden=!consent.checked;
     button.textContent=consent.checked?'公开发送':'✧　仅本机放飞';
-    status.textContent=ready?'公开弹幕在线':'仅本机 · 公开弹幕未连接';
+    status.textContent=ready?'公开弹幕在线':dan?'实时接收未连接':'已关闭弹幕显示';
   }
-  consent.checked=false;
-  consent.onchange=label;
-  el('preview').addEventListener('click',()=>{consent.checked=false;label()});
+  const privateKey='ny27:private-wishes';
+  consent.checked=store27.getItem(privateKey)!=='1';
+  consent.onchange=()=>{
+    store27.setItem(privateKey,consent.checked?'0':'1');
+    label();
+  };
   async function rpc(body){
     const response=await fetch(base+'/rest/v1/rpc/ny2027',{
       method:'POST',headers:{apikey:key,'Content-Type':'application/json'},
@@ -46,18 +49,18 @@
   $('form').onsubmit=async e=>{
     e.preventDefault();
     const nickname=el('nick').value.trim()||'追星人', blessing=el('wish').value.trim();
-    if(!blessing||button.disabled)return toast('请先写下愿望');
+    if(button.disabled)return;
+    if(!blessing)return toast('请先写下愿望');
     window.presets2027?.yieldToHuman();
-    const publish=!sim&&consent.checked;
-    consent.checked=false;
-    label();
-    if(!publish||!ready||!active()){
+    if(!consent.checked){
       show(nickname+' ✦ '+blessing);
       el('wish').value='';
-      return toast(publish?'未连接，仅本机放飞，未上传':'仅本机可见');
+      return toast('仅本机可见');
     }
+    if(!navigator.onLine)return toast('网络未连接，未发送');
     button.disabled=consent.disabled=true;
     try{
+      try{await loadConfig()}catch{return toast('公开服务暂不可用，未发送')}
       const row=await rpc({action:'publish',nickname,blessing});
       if(row==='busy')return toast('未公开，发送频繁或重复，请稍后再试');
       if(row==='invalid')return toast('未公开，请检查长度、链接或不当用语');
@@ -72,17 +75,20 @@
   function restart(failed=false){
     const id=++generation;
     clearTimeout(retry); clearTimeout(deadline); clearTimeout(pending); clearInterval(beat);
-    socket?.close(); socket=null; ready=false; consent.checked=false; label();
+    socket?.close(); socket=null; ready=false; label();
     if(!active()){clearTimeout(drainTimer);drainTimer=null;backlog.length=0;return}
     const delay=failed?Math.min(60000,2000*2**Math.min(5,attempt++))+Math.random()*1000:0;
     retry=setTimeout(()=>connect(id).catch(()=>{if(id===generation)restart(true)}),delay);
   }
-  async function connect(id){
+  async function loadConfig(){
     if(!key){
       const config=await (await fetch('/api/supabase-config',{signal:AbortSignal.timeout(7000)})).json();
       if(config.supabaseUrl!==base||!config.supabaseAnonKey)throw Error();
       key=config.supabaseAnonKey;
     }
+  }
+  async function connect(id){
+    await loadConfig();
     if(id!==generation)return;
     const ws=socket=new WebSocket(base.replace('https:','wss:')+'/realtime/v1/websocket?vsn=1.0.0&apikey='+encodeURIComponent(key));
     const fail=()=>{if(generation===id)restart(true)};

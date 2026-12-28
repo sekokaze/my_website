@@ -19,6 +19,19 @@
   if (!CITIES.some(c => c.id === curCity)) curCity = 'sz';
   let isAfterMidnight = false;
 
+  const attempts = Object.create(null);
+  const activeKey = () => curCity + (isAfterMidnight ? '_fw' : '');
+  function resumeSky() {
+    const key = activeKey();
+    if (!document.hidden && !imgCache[key]) {
+      delete attempts[key];
+      getCityImage(key);
+    }
+  }
+  window.addEventListener('online', resumeSky);
+  window.addEventListener('pageshow', event => { if (event.persisted) resumeSky(); });
+  document.addEventListener('visibilitychange', resumeSky);
+
   // Preload city images lazily & draw with object-fit: cover
   function getCityImage(key) {
     if (!CITY_IMGS[key]) return null;
@@ -28,15 +41,32 @@
     }
     const img = new Image();
     img.onload = () => {
-      if (key === curCity + (isAfterMidnight ? '_fw' : ''))
+      delete attempts[key];
+      if (key === activeKey())
         drawCyberCity(ctx('sky'), W, H, curCity, isAfterMidnight);
     };
-    img.onerror = () => { delete imgCache[key]; };
+    img.onerror = () => {
+      delete imgCache[key];
+      if (key !== activeKey()) return;
+      const count = attempts[key] || 0;
+      if (count >= 3) return;
+      attempts[key] = count + 1;
+      setTimeout(() => {
+        if (key === activeKey() && !imgCache[key] && attempts[key] === count + 1)
+          getCityImage(key);
+      }, 800 * 2 ** count);
+    };
     img.src = CITY_IMGS[key];
     imgCache[key] = img;
     return img.complete && img.naturalWidth ? img : null;
   }
 
+  // Horizontal focus for each night/fireworks pair. Keep the landmark
+  // clear of the central clock on portrait phones, without moving posters.
+  const focus = {
+    sz:.99, gz:.29, hz:.89, zz:.145, sh:.53,
+    xm:.135, cs:.92, qd:.38, cq:.81, wh:.92
+  };
   function drawCyberCity(c, w, h, cityId, festive) {
     c.clearRect(0, 0, w, h);
     c.fillStyle = '#070a10';
@@ -54,7 +84,9 @@
       const iw = img.naturalWidth, ih = img.naturalHeight;
       const scale = Math.max(w / iw, h / ih);
       const dw = iw * scale, dh = ih * scale;
-      const dx = (w - dw) * 0.5, dy = (h - dh) * 0.5;
+      const portrait = c.canvas === el('sky') && w < h && w <= 720;
+      const anchor = portrait ? focus[cityId] : 0.5;
+      const dx = (w - dw) * anchor, dy = (h - dh) * 0.5;
       c.drawImage(img, dx, dy, dw, dh);
     } else {
       // Fallback dark crimson-obsidian gradient while decoding
@@ -100,7 +132,7 @@
     }).join('');
     bar.querySelectorAll('button').forEach(b => b.onclick = () => {
       curCity = b.dataset.c;
-      if(!sim)try { localStorage.setItem('ny27:city', curCity); } catch (e) {}
+      try { localStorage.setItem('ny27:city', curCity); } catch (e) {}
       const x=bar.scrollLeft;renderCityBar();bar.scrollLeft=x;
       drawCyberCity(ctx('sky'), W, H, curCity, isAfterMidnight);
       const info = CITIES.find(x => x.id === curCity);
@@ -108,19 +140,9 @@
     });
   }
   renderCityBar();
-  let savedCity=curCity;
-  el('preview').addEventListener('click',()=>{
-    if(sim)savedCity=curCity;
-    else{
-      curCity=savedCity;
-      renderCityBar();
-      const bar=el('cityBar');bar.scrollLeft=bar.querySelector('.on').offsetLeft-bar.clientWidth/2;
-    }
-    paint();
-  });
  let warming;
  function paint(){
- const ms=(sim||target)-Date.now();
+ const ms=target-Date.now();
  if(ms>0 && ms<=60000 && warming!==curCity){
    warming=curCity;
    getCityImage(curCity+'_fw');

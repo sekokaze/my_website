@@ -2,7 +2,7 @@
   const FOUNDERS = [
     { name:'懒人哥', role:'内容与直播', mp:'AMZ边缘懒人', mpLabel:'公众号：AMZ边缘懒人 · 75篇原创', bio:'替第一次看报表的卖家提问。直播时从一个具体的困惑讲起，把广告判断和工具操作拆开，一步步演示给卖家看。' },
     { name:'老马', role:'产品与交付', mp:'老马的运营笔记', mpLabel:'公众号：老马的运营笔记', bio:'跟着卖家走一遍试用流程，从准备表格到读懂结果。把大家卡住的地方记下来，和团队商量下一版先改哪一步。' },
-    { name:'Richard老冯', role:'亚马逊广告与运营', mp:'', mpLabel:'老冯聊跨境', bio:'从投放目标和商品情况判断广告表现。给 AI 写判断规则时，也要列出例外，提醒运营哪些建议需要自己再查一次。' },
+    { name:'Richard老冯', role:'亚马逊广告与运营', mp:'老冯聊跨境', mpLabel:'公众号：老冯聊跨境', bio:'从投放目标和商品情况判断广告表现。给 AI 写判断规则时，也要列出例外，提醒运营哪些建议需要自己再查一次。' },
     { name:'奋进哥Oliver', role:'AI 与自动化', mp:'奋进哥运营宝藏屋', mpLabel:'公众号：奋进哥运营宝藏屋', bio:'把广告判断规则写进程序。用 Python 整理表格，让 AI 标出值得关注的搜索词，再把判断依据和原始数据放在一起，方便逐条核对。' }
   ];
 
@@ -22,12 +22,12 @@
         </div>
         <button type="button" id="closeTeamDlg" aria-label="关闭伙伴介绍" style="padding:0;display:grid;place-items:center;line-height:1;flex-shrink:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;width:32px;height:32px;border-radius:6px;cursor:pointer;font-size:15px;">✕</button>
       </div>
-      <p style="font-size:12.5px;color:#94a3b8;margin:4px 0 0;">懒人哥、老马、Richard老冯和奋进哥Oliver。同一份广告报告，四个人会从哪里看起？（点击带公众号标签可一键复制）</p>
+      <p style="font-size:12.5px;color:#94a3b8;margin:4px 0 0;">懒人哥、老马、Richard老冯和奋进哥Oliver。同一份广告报告，四个人会从哪里看起？（点击公众号名复制，再到微信搜索）</p>
       <div class="tm-grid">
         ${FOUNDERS.map(f => `
           <div class="tm-card">
             <div><b>${f.name}</b><span class="tm-role">${f.role}</span></div>
-            <span class="tm-mp ${f.mp?'':'muted'}" ${f.mp?`data-copy="${f.mp}" title="点击复制公众号名"`:''}>${f.mpLabel}</span>
+            <button type="button" class="tm-mp" data-copy="${f.mp}" aria-label="复制公众号名 ${f.mp}">${f.mpLabel}</button>
             <p>${f.bio}</p>
           </div>
         `).join('')}
@@ -38,12 +38,17 @@
     `;
     dlg.showModal();
     dlg.querySelectorAll('.tm-mp[data-copy]').forEach(tag => {
-      tag.onclick = () => {
-        const name = tag.dataset.copy;
-        if(!navigator.clipboard)return prompt('手动复制',name);navigator.clipboard.writeText(name).catch(()=>prompt('手动复制',name));
-        const old = tag.textContent;
-        tag.textContent = '已复制「' + name + '」，去微信搜一搜';
-        setTimeout(() => tag.textContent = old, 2200);
+      tag.onclick = async () => {
+        const name = tag.dataset.copy, old = tag.textContent;
+        tag.disabled = true;
+        try {
+          await navigator.clipboard.writeText(name);
+          tag.textContent = '已复制「' + name + '」，去微信搜一搜';
+          setTimeout(() => { tag.textContent = old; tag.disabled = false; }, 2200);
+        } catch {
+          tag.disabled = false;
+          prompt('无法自动复制，请手动复制公众号名', name);
+        }
       };
     });
     dlg.querySelector('#closeTeamDlg').onclick = () => dlg.close();
