@@ -117,9 +117,29 @@ const player=el('player');
 function loadGame(card){
   const frame=document.createElement('iframe');
   frame.title=el('gameName').textContent=card.querySelector('b').textContent;
-  frame.src='../games/'+card.dataset.game+(/^game[123]-/.test(card.dataset.game)?'?v=2':'');
+  const challenge=/^game[123]-/.test(card.dataset.game);
+  frame.src='../games/'+card.dataset.game+(challenge?'?v=2':'');
+  player.querySelector('.game-loading')?.remove();
+  const loading=document.createElement('span');
+  if(challenge){
+    loading.className='game-loading';
+    loading.setAttribute('role','status');
+    loading.style='position:absolute;inset:52px 0 0;display:grid;place-items:center;color:#ffe1a3;background:#070a10';
+    loading.textContent='正在载入'+frame.title+'…';
+    frame.style.visibility='hidden';
+    player.append(loading);
+  }
   player.querySelector('iframe')?.remove();
   frame.onload=()=>{
+    if(challenge){
+      if(!frame.contentDocument?.getElementById('settleBtn')?.onclick){
+        loading.textContent='载入失败，请点右上角重新加载';
+        return;
+      }
+      frame.style.visibility='visible';
+      loading.remove();
+      frame.focus();
+    }
     // Leave room for the original board heading and the arcade toolbar.
     const board=frame.contentDocument?.querySelector('.board-grid');
     if(board)board.style.maxWidth='min(800px, 100vh - 80px)';
@@ -134,7 +154,7 @@ all('#games button').forEach(card=>card.onclick=()=>{
   player.showModal();
   loadGame(card);
 });
-player.onclose=()=>player.querySelector('iframe')?.remove();
+player.onclose=()=>{player.querySelector('iframe')?.remove();player.querySelector('.game-loading')?.remove()};
 el('lobby').onclick=()=>player.close();
 el('backHome').onclick=()=>$('nav button').click();
 all('nav button').forEach((b,i)=>b.onclick=()=>{if(i&&sim)el('preview').click();view=i;all('section').forEach((s,j)=>s.hidden=i!==j);all('nav button').forEach((a,j)=>a.classList.toggle('on',i===j));el('stream').hidden=!!i;if(i)el('stream').replaceChildren();el('toggle').hidden=!!i;$('footer span:last-child').hidden=!!i;el('identity').classList.remove('open');el('scope').hidden=!!i;scrollTo(0,0)});
