@@ -31,7 +31,29 @@
   .inv{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
   .chip{font-size:11px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);color:#bae6fd;padding:3px 9px;border-radius:99px;}
 .overlay{overflow:auto;align-items:safe center}.overlay>*{margin:auto} button{touch-action:manipulation} body:has(#cpBtn){overflow:auto}</style>
-</head>
+<style>button{touch-action:manipulation} .modal{max-height:92dvh;overflow:auto} body{display:block;overflow:auto;padding:8px}.app{margin:auto;padding:12px;overflow-wrap:anywhere}.stats{grid-template-columns:repeat(2,1fr)}.stage{padding:10px}.choices{grid-template-columns:1fr}.bar{max-width:100%} @media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}.choices{grid-template-columns:1fr 1fr}}
+  .app{background:linear-gradient(155deg,#141a28,#0a0e18);color:#f8fafc;border:1.5px solid #ff2442;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px);max-width:600px;width:100%;max-height:92vh;overflow-y:auto;padding:22px;box-shadow:0 0 42px rgba(255,31,61,.42);}
+  .app h2{color:#fff;font-size:20px;margin-bottom:8px;letter-spacing:1px;}
+  .app p{font-size:13px;color:#cbd5e1;line-height:1.7;margin-bottom:10px;}
+  .btn{background:linear-gradient(180deg,#ef1e39,#b50c22);color:#fff;border:1.5px solid #ff6b81;padding:9px 18px;font-size:13px;font-weight:800;cursor:pointer;letter-spacing:1px;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);}
+  .btn:hover{filter:brightness(1.12);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+  .choices button{background:rgba(255,36,66,.1);border:1px solid rgba(255,36,66,.45);border-radius:6px;padding:10px;text-align:left;cursor:pointer;color:#fff;font-size:12.5px;}
+  .choices button:hover{border-color:#22e5ff;background:rgba(34,229,255,.16);}
+  .choices button small{display:block;font-size:11px;color:#94a3b8;margin-top:2px;}body{background:#070a10}.app{border-radius:0;max-height:none;overflow:visible}
+.header{border-color:#ff244277}.title{background:none;color:white;-webkit-text-fill-color:white}
+.stat,.stage,.log,.tag,.chip{background:linear-gradient(165deg,#0e121cf0,#080b12f2);border:1px solid #ff244280;border-radius:6px;color:#f8fafc}
+.stat b,.choices .btn small{color:#22e5ff}.choices .btn{min-height:44px;white-space:normal}
+.choices button.btn-gold{background:linear-gradient(#ef1e39,#b50c22);color:white}
+@media(max-width:600px){.app{padding:12px}.stage{min-width:0}.choices{grid-template-columns:minmax(0,1fr)}}
+
+#round-result,#extraResult{background:linear-gradient(155deg,#141a2b,#090d16)!important;color:#f8fafc!important;border:1px solid #ff24428a;padding:12px!important;border-radius:8px;overflow-wrap:anywhere;line-height:1.65}
+#round-result button,#extraResult button,#summary button{border-radius:0!important;border:1px solid #ff6b81!important;color:white!important;background:linear-gradient(#ef1e39,#b50c22)!important;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);padding:10px 16px!important;cursor:pointer}
+#round-result input{accent-color:#ff2442!important}
+#round-result button:disabled{cursor:default}
+#summary{background:linear-gradient(155deg,#141a2b,#090d16)!important;border:1px solid #ff2442!important;box-shadow:0 0 38px #ff244255;border-radius:8px!important}
+#summary::backdrop{background:#040710bf;backdrop-filter:blur(8px)}
+</style></head>
 <body>
 <div class="app">
   <div class="header">
@@ -241,7 +263,7 @@
       <button class="btn btn-gold" id="cpBtn">📋 复制 2027 勇者称号发群晒单</button>
       <button class="btn" style="text-align:center;" onclick="parent.document.getElementById('reload').click()">🔄 换个职业再刷多结局</button>
     `;
-    parent.record2027(window,document.getElementById('cpBtn'),cardText,{win,title,n:P.gold,role:P.clsName});
+    scrollTo(0,0);parent.record2027(window,document.getElementById('cpBtn'),cardText,{win,title,n:P.gold,role:P.clsName});
   }
 
   showStart();

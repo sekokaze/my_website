@@ -28,7 +28,21 @@
   .hidden{display:none!important;}
   .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.92);border:1px solid #fbbf24;color:#fef08a;padding:6px 16px;border-radius:99px;font-size:13px;z-index:20;pointer-events:none;opacity:0;transition:opacity .25s;}
 .overlay{overflow:auto;align-items:safe center}.overlay>*{margin:auto} button{touch-action:manipulation} body:has(#cpBtn){overflow:auto}.main{min-height:0}.stats{flex-wrap:wrap;gap:6px 15px}.toast{top:18%;width:max-content;max-width:90vw}@media(max-width:600px){.brand{display:none}.topbar{padding:8px}.stats{font-size:13px}.dock{padding:8px}.group{display:grid;width:100%;grid-template-columns:1fr 1fr}.tbtn,.sbtn{padding:8px 5px}.toast{top:13%}}@media(max-height:490px) and (orientation:landscape){body{display:grid;grid-template-columns:1fr 185px;grid-template-rows:auto minmax(0,1fr)}.brand{display:none}.dock{grid-column:2;grid-row:1/3;overflow:auto;padding:5px}.topbar{padding:5px}.tbtn,.sbtn,.wave-btn{padding:6px;width:100%}.tbtn{font-size:0}.group{gap:4px}.toast{top:35px}.group{width:100%}.main{min-width:0}canvas{min-width:0;min-height:0}} </style>
-</head>
+<style>button{touch-action:manipulation} .modal{max-height:92dvh;overflow:auto}
+  .overlay{position:fixed;inset:0;background:rgba(6,8,14,.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px;}
+  .panel{background:linear-gradient(155deg,#141a2b,#090d16);color:#f8fafc;border:1.5px solid #ff2442;box-shadow:0 0 38px rgba(255,30,60,.45);border-radius:8px;padding:22px;max-width:500px;width:100%;text-align:center;}.overlay{align-items:safe center;overflow:auto}
+.topbar,.dock{background:linear-gradient(#0b0f18,#0e121c);border-color:#ff24428a}
+.tbtn,.sbtn{background:#101622;border:1px solid #ff244281;border-radius:6px;color:white}.tbtn.active,.tbtn:hover{border-color:#22e5ff;background:#05303c}
+.wave-btn{background:linear-gradient(#ef1e39,#b50c22);border:1px solid #ff6b81;color:white;border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.toast,canvas{border-color:#ff2442}.panel h1,.gold,.tbtn b{color:#fff}
+
+#round-result,#extraResult{background:linear-gradient(155deg,#141a2b,#090d16)!important;color:#f8fafc!important;border:1px solid #ff24428a;padding:12px!important;border-radius:8px;overflow-wrap:anywhere;line-height:1.65}
+#round-result button,#extraResult button,#summary button{border-radius:0!important;border:1px solid #ff6b81!important;color:white!important;background:linear-gradient(#ef1e39,#b50c22)!important;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);padding:10px 16px!important;cursor:pointer}
+#round-result input{accent-color:#ff2442!important}
+#round-result button:disabled{cursor:default}
+#summary{background:linear-gradient(155deg,#141a2b,#090d16)!important;border:1px solid #ff2442!important;box-shadow:0 0 38px #ff244255;border-radius:8px!important}
+#summary::backdrop{background:#040710bf;backdrop-filter:blur(8px)}
+</style></head>
 <body>
 <div class="topbar">
   <div class="brand">⚔️ 跨境帝国：Q4 爆单防线 2027（跨境聊聊群联合群主司令部）</div>

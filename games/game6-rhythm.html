@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>赛博节拍 2027 · 霓虹节奏大师（20首多曲风 · 60谱面）</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;}
+  :root{--bg:#060810;--panel:#0e1320;--red:#ff2442;--cyan:#22e5ff;--gold:#ffd666;--muted:#94a3b8;}
+  body{background:radial-gradient(circle at 50% 0%,#1a0918,#060810 68%);color:#f8fafc;font-family:"PingFang SC","Microsoft YaHei",sans-serif;height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;}
+  header{height:52px;padding:0 18px;background:rgba(10,14,22,.94);border-bottom:1.5px solid rgba(255,36,66,.65);display:flex;align-items:center;justify-content:space-between;z-index:20;flex-shrink:0;}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px;}
+  .brand i{color:var(--red);font-style:normal;text-shadow:0 0 12px var(--red);}
+  .hud-stats{display:flex;gap:16px;align-items:center;font-family:Consolas,monospace;font-size:14px;font-weight:800;}
+  .hud-stats b{color:#fff;}
+  .stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  canvas#rc{display:block;width:100%;height:100%;}
+  .touch-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(540px,100vw);height:86px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;z-index:18;pointer-events:auto;}
+  .tkey{background:rgba(14,18,30,.72);border:1.5px solid rgba(255,255,255,.25);border-radius:6px;color:#fff;font-size:20px;font-weight:900;font-family:Consolas,monospace;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.06s;}
+  .tkey.c0,.tkey.c3{border-color:rgba(255,36,66,.7);}
+  .tkey.c1,.tkey.c2{border-color:rgba(34,229,255,.7);}
+  .tkey.lit{background:rgba(255,36,66,.45);transform:scale(0.96);box-shadow:0 0 22px var(--red);}
+  .tkey.c1.lit,.tkey.c2.lit{background:rgba(34,229,255,.45);box-shadow:0 0 22px var(--cyan);}
+  .lobby{position:fixed;inset:52px 0 0 0;background:radial-gradient(circle at 50% 10%,rgba(34,12,26,.94),rgba(6,8,16,.98));z-index:30;display:grid;grid-template-columns:1.18fr 0.82fr;gap:18px;padding:16px 24px;overflow-y:auto;}
+  .song-list{display:flex;flex-direction:column;gap:7px;}
+  .song-card{background:#111726;border:1.5px solid rgba(255,255,255,.12);border-radius:8px;padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:.14s;}
+  .song-card:hover,.song-card.on{border-color:var(--red);background:linear-gradient(90deg,rgba(255,36,66,.22),rgba(17,23,38,.95));transform:translateX(4px);}
+  .song-card b{font-size:14.5px;color:#fff;display:inline-block;margin-right:8px;}
+  .genre-tag{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(34,229,255,.16);border:1px solid rgba(34,229,255,.45);color:#22e5ff;vertical-align:1px;}
+  .song-card small{display:block;color:#94a3b8;font-size:11.5px;margin-top:2px;}
+  .rank-badge{font-family:Consolas,monospace;font-size:18px;font-weight:900;color:var(--gold);min-width:44px;text-align:right;}
+  .detail-panel{background:#0f1422;border:1.5px solid rgba(255,36,66,.55);border-radius:10px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;}
+  .diff-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .diff-btn{background:#141b2c;border:1.5px solid rgba(255,255,255,.18);color:#cbd5e1;padding:9px 6px;border-radius:6px;cursor:pointer;text-align:center;font-weight:800;}
+  .diff-btn.on{border-color:var(--cyan);background:rgba(34,229,255,.18);color:#fff;box-shadow:0 0 14px rgba(34,229,255,.35);}
+  .opt-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#cbd5e1;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);}
+  .btn-red{background:linear-gradient(180deg,#ef1e39,#b50c22);border:1.5px solid #ff6b81;color:#fff;padding:12px 24px;border-radius:6px;font-size:16px;font-weight:900;cursor:pointer;letter-spacing:1.5px;box-shadow:0 0 24px rgba(255,36,66,.55);}
+  .btn-out{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.24);color:#e2e8f0;padding:6px 12px;border-radius:5px;font-size:12.5px;font-weight:700;cursor:pointer;}
+  .btn-out:hover{border-color:var(--cyan);color:#fff;}
+  .overlay{position:fixed;inset:0;background:rgba(5,8,14,.86);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:45;padding:16px;}
+  .modal{background:linear-gradient(155deg,#141b2c,#090d16);border:1.5px solid var(--red);border-radius:10px;padding:24px;max-width:480px;width:100%;text-align:center;box-shadow:0 0 42px rgba(255,36,66,.5);}
+  .hidden{display:none!important;}
+  @media(max-width:860px){.lobby{grid-template-columns:1fr;}}
+</style>
+<style>button{touch-action:manipulation} .modal{max-height:92dvh;overflow:auto} @media(max-width:860px){header .brand{display:none}header{padding:3px;flex-wrap:wrap;justify-content:center;gap:3px;height:68px}.hud-stats{font-size:11px;gap:7px}.lobby{top:68px;padding:10px;grid-template-columns:minmax(0,1fr)}.detail-panel{grid-row:1;padding:10px;position:static;height:auto}.lobby>*{min-width:0}.song-card{padding:8px}.modal{width:96%;padding:14px}.tkey{touch-action:none}}
+#round-result,#extraResult{background:linear-gradient(155deg,#141a2b,#090d16)!important;color:#f8fafc!important;border:1px solid #ff24428a;padding:12px!important;border-radius:8px;overflow-wrap:anywhere;line-height:1.65}
+#round-result button,#extraResult button,#summary button{border-radius:0!important;border:1px solid #ff6b81!important;color:white!important;background:linear-gradient(#ef1e39,#b50c22)!important;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);padding:10px 16px!important;cursor:pointer}
+#round-result input{accent-color:#ff2442!important}
+#round-result button:disabled{cursor:default}
+#summary{background:linear-gradient(155deg,#141a2b,#090d16)!important;border:1px solid #ff2442!important;box-shadow:0 0 38px #ff244255;border-radius:8px!important}
+#summary::backdrop{background:#040710bf;backdrop-filter:blur(8px)}
+</style></head>
+<body>
+<header>
+  <div class="brand"><i>✦</i> <span>赛博节拍 2027</span> <span style="font-size:11.5px;color:var(--cyan);font-weight:700;">20 首多曲风 · 60 套谱面</span></div>
+  <div class="hud-stats">
+    <span>SCORE <b id="scoreEl">000000</b></span>
+    <span>COMBO <b id="comboEl" style="color:var(--cyan);">0</b></span>
+    <span>ACC <b id="accEl" style="color:var(--gold);">100.0%</b></span>
+    <span>FEVER <b id="feverEl" style="color:#ff5a70;">1×</b></span>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button class="btn-out" id="previewBtn" title="试听当前曲目副歌">🔊 试听副歌</button>
+    <button class="btn-out" id="backLobbyBtn">🎵 选曲大厅</button>
+  </div>
+</header>
+
+<div class="stage"><canvas id="rc"></canvas></div>
+
+<div class="touch-bar" id="touchBar">
+  <div class="tkey c0" data-l="0">D</div>
+  <div class="tkey c1" data-l="1">F</div>
+  <div class="tkey c2" data-l="2">J</div>
+  <div class="tkey c3" data-l="3">K</div>
+</div>
+
+<div class="lobby" id="lobby">
+  <div>
+    <div style="font-size:12px;color:var(--cyan);letter-spacing:2px;font-weight:800;margin-bottom:8px;">SELECT TRACK · 20 首精选多曲风原创编曲 × 3 难度 = 60 套谱面</div>
+    <div id="genreFilter" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>
+    <div class="song-list" id="songList" style="max-height:calc(100vh - 150px);overflow-y:auto;padding-right:4px;"></div>
+  </div>
+  <div class="detail-panel">
+    <div>
+      <div id="dSub" style="font-size:12px;color:#ff5a70;font-weight:800;letter-spacing:1.5px;">SYNTHWAVE</div>
+      <h2 id="dTitle" style="font-size:25px;margin:4px 0 8px;">深圳湾霓虹夜</h2>
+      <p id="dDesc" style="font-size:13px;color:#cbd5e1;line-height:1.65;margin-bottom:14px;"></p>
+
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700;">选择难度</div>
+      <div class="diff-row" id="diffRow">
+        <button class="diff-btn on" data-d="0">简单 EASY<br><small>入门单押</small></button>
+        <button class="diff-btn" data-d="1">困难 HARD<br><small>双押 + 滑条</small></button>
+        <button class="diff-btn" data-d="2">大师 MASTER<br><small>极速连打</small></button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="opt-row"><span>下落流速：<b id="spdLbl" style="color:var(--cyan);">1.5×</b></span><input type="range" id="spdRng" min="10" max="24" value="15"></div>
+        <div class="opt-row"><span>音频延迟校准：<b id="offLbl" style="color:var(--cyan);">0ms</b></span><input type="range" id="offRng" min="-80" max="80" step="10" value="0"></div>
+        <div class="opt-row"><span>自动演练模式 (Auto-Play)</span><input type="checkbox" id="autoChk" style="width:18px;height:18px;"></div>
+        <div class="opt-row"><span>历史最高记录</span><b id="bestLbl" style="color:var(--gold);">暂无记录</b></div>
+      </div>
+    </div>
+    <button class="btn-red" id="playTrackBtn">▶ 开始演奏（按键 D / F / J / K）</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="resModal">
+  <div class="modal">
+    <div style="font-size:12px;color:var(--cyan);letter-spacing:2px;font-weight:800;">TRACK CLEAR · 演奏结算</div>
+    <div id="resRank" style="font-size:64px;font-weight:900;color:var(--gold);line-height:1.1;margin:6px 0;text-shadow:0 0 26px rgba(255,214,102,.7);">S</div>
+    <h2 id="resTitle" style="font-size:20px;margin-bottom:10px;"></h2>
+    <div id="resBody" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,36,66,.4);border-radius:8px;padding:12px;font-size:13px;line-height:1.8;margin-bottom:16px;text-align:left;"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-red" style="padding:8px 18px;font-size:13.5px;" id="copyRhyBtn">📋 复制打歌战绩</button>
+      <button class="btn-out" id="retryRhyBtn">🔄 再打一次</button>
+      <button class="btn-out" id="toLobbyBtn">🎵 返回选曲</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // MIDI note -> Hz helper
+  const m2f = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  // 20 Truly Distinct, Catchy, Musical Tracks (Unique Keys, Chords, Grooves, 32-step Verse + 32-step Chorus with Rests 0!)
+  const TRACKS = [
+    {
+      id:'sz_night', name:'深圳湾霓虹夜', genre:'Synthwave 复古流行', cat:'pop', bpm:118, bars:28, timbre:'synthwave', groove:'pop',
+      chords:[[57,60,64,67],[53,57,60,64],[60,64,67,71],[55,59,62,67]], // Am7 - Fmaj7 - Cmaj7 - G6
+      verse: [76,0,72,74, 76,0,79,0, 77,0,76,74, 72,0,0,0,  72,0,74,76, 79,0,76,0, 74,0,72,71, 69,0,0,0],
+      chorus:[81,0,79,76, 79,0,81,0, 84,0,81,79, 76,0,0,74, 76,0,79,81, 83,0,79,0, 76,74,72,74, 76,0,0,0],
+      desc:'梦幻温暖的 80s 复古合成器流行夜曲，主歌娓娓道来、副歌高昂浪漫，极易上手。'
+    },
+    {
+      id:'lofi_coffee', name:'算账大宗师·深夜咖啡', genre:'Lo-Fi 爵士电钢', cat:'chill', bpm:96, bars:24, timbre:'rhodes', groove:'lofi',
+      chords:[[50,53,57,60,64],[55,59,62,65,69],[48,52,55,59,62],[57,60,64,67,71]], // Dm9 - G13 - Cmaj9 - Am9
+      verse: [76,0,0,74, 72,0,69,0, 71,0,0,69, 67,0,0,0,   74,0,72,0, 71,69,67,0, 69,0,72,0, 67,0,0,0],
+      chorus:[81,0,79,76, 74,0,72,0, 79,0,77,74, 71,0,67,0, 76,0,74,72, 71,0,69,72, 74,0,72,0, 69,0,0,0],
+      desc:'温暖 Rhodes 电钢琴爵士九和弦配慵懒微醺鼓点，每一拍都像深夜咖啡馆般松弛治愈。'
+    },
+    {
+      id:'xm_sunrise', name:'厦门海湾日出', genre:'Tropical House 阳光马林巴', cat:'chill', bpm:114, bars:28, timbre:'marimba', groove:'tropical',
+      chords:[[55,59,62,66],[50,54,57,62],[52,55,59,62],[48,52,55,59]], // Gmaj7 - D - Em7 - Cmaj7
+      verse: [74,0,79,0, 78,74,0,71, 74,0,78,0, 76,0,0,0,  71,0,74,76, 79,0,78,0, 76,0,74,71, 74,0,0,0],
+      chorus:[83,0,79,83, 81,0,78,0, 79,0,76,79, 78,0,74,0, 76,0,79,83, 86,0,83,81, 79,0,78,76, 79,0,0,0],
+      desc:'清脆灵动的海岛马林巴木琴拨弦与明朗 G 大调旋律，迎着海风迎接 2027 第一缕阳光！'
+    },
+    {
+      id:'guofeng_bamboo', name:'青绿竹林·古筝电音', genre:'国风古筝 Guofeng', cat:'pop', bpm:122, bars:30, timbre:'guzheng', groove:'guofeng',
+      chords:[[52,55,59,64],[48,52,55,60],[50,54,57,62],[52,55,59,62]], // Em - C - D - Em7 (Pentatonic)
+      verse: [76,0,79,81, 79,0,76,74, 71,0,74,76, 74,0,0,0, 76,79,83,0, 81,79,76,0, 74,0,71,74, 76,0,0,0],
+      chorus:[88,0,86,83, 81,0,79,83, 86,0,83,81, 79,0,76,0, 83,0,86,88, 91,0,88,86, 83,81,79,76, 76,0,0,0],
+      desc:'清亮五声音阶赛博古筝拨弦融合深沉 Future 低音，东方竹林意境与电音完美交织！'
+    },
+    {
+      id:'ny_fire', name:'跨年零点礼花', genre:'Future Bass 梦幻电音', cat:'pop', bpm:128, bars:30, timbre:'future', groove:'future',
+      chords:[[56,60,63,67],[58,62,65,68],[55,58,62,65],[60,63,67,70]], // Abmaj7 - Bb6 - Gm7 - Cm7
+      verse: [79,0,75,77, 79,0,0,75, 77,0,79,82, 79,0,0,0, 75,0,77,79, 82,0,79,77, 75,0,72,74, 75,0,0,0],
+      chorus:[84,0,82,79, 82,0,84,0, 87,0,84,82, 79,0,0,77, 79,0,82,84, 86,0,82,79, 82,0,84,0, 87,0,0,0],
+      desc:'绚烂厚实的 Future Bass 超级锯齿和弦与跳跃欢快副歌，满满跨年烟花仪式感！'
+    },
+    {
+      id:'bf_funk', name:'黑五爆单狂想曲', genre:'Cyber Funk 迪斯科', cat:'pop', bpm:126, bars:32, timbre:'funk', groove:'funk',
+      chords:[[52,55,59,62],[57,60,64,67],[50,53,57,60],[55,59,62,65]], // Em7 - Am7 - Dm7 - G7
+      verse: [76,0,79,0, 76,74,71,0, 72,0,76,0, 79,0,0,0,  74,0,77,0, 74,72,69,0, 71,0,74,76, 79,0,0,0],
+      chorus:[83,83,0,79, 81,0,76,0, 84,84,0,81, 79,0,76,0, 81,0,79,76, 74,0,76,79, 83,0,81,79, 76,0,0,0],
+      desc:'动感十足的赛博迪斯科切分贝斯与清脆 Clavinet 电音点奏，律动感极强越打越上头！'
+    },
+    {
+      id:'harbor_drift', name:'猩红港城漂移', genre:'Eurobeat 街头竞速', cat:'high', bpm:146, bars:32, timbre:'brass', groove:'eurobeat',
+      chords:[[48,51,55],[56,60,63],[58,62,65],[55,59,62]], // Cm - Ab - Bb - G
+      verse: [72,0,75,79, 77,0,75,72, 75,0,79,80, 79,0,0,0, 77,0,79,82, 80,0,77,75, 74,0,75,77, 79,0,0,0],
+      chorus:[84,84,0,82, 80,79,77,75, 80,80,0,79, 77,75,74,0, 82,82,0,80, 79,77,75,79, 83,0,82,80, 84,0,0,0],
+      desc:'标志性八度跳动贝斯与高能合成铜管 Riff，头文字 D 般极速漂移的燃系爽感！'
+    },
+    {
+      id:'rufus_trance', name:'Rufus 算力风暴', genre:'Uplifting Trance 史诗电音', cat:'high', bpm:140, bars:34, timbre:'trance', groove:'trance',
+      chords:[[54,57,61,64],[50,54,57,61],[57,61,64,68],[52,56,59,64]], // F#m7 - Dmaj7 - Amaj7 - E
+      verse: [78,0,81,0, 85,0,81,78, 74,0,78,0, 81,0,0,0,  81,0,85,0, 88,0,85,81, 80,0,83,0, 76,0,0,0],
+      chorus:[85,88,90,0, 88,85,81,0, 86,85,81,0, 78,0,81,85, 88,90,93,0, 90,88,85,0, 83,85,88,85, 83,0,0,0],
+      desc:'宏大空灵的史诗旋律 Trance，晶莹剔透的副歌高潮直击天灵盖！'
+    },
+    {
+      id:'hero_rock', name:'亚马逊勇者·燃魂战歌', genre:'J-Rock 燃系动漫', cat:'high', bpm:156, bars:34, timbre:'guitar', groove:'rock',
+      chords:[[59,62,66],[55,59,62],[62,66,69],[54,57,61]], // Bm - G - D - F#m
+      verse: [78,78,0,81, 83,0,81,78, 79,0,78,74, 71,0,0,0, 74,78,0,81, 83,0,86,0, 85,0,81,78, 78,0,0,0],
+      chorus:[86,0,85,83, 81,0,78,83, 86,0,88,86, 83,0,0,81, 83,86,90,0, 88,86,83,81, 85,0,83,81, 83,0,0,0],
+      desc:'热血二次元电吉他强力和弦与疾走双踩鼓点，宛如动漫 OP 的燃魂主旋律！'
+    },
+    {
+      id:'kunlun_symph', name:'昆仑巅·2027 终极交响', genre:'Symphonic 新古典交响', cat:'high', bpm:168, bars:38, timbre:'strings', groove:'rock',
+      chords:[[50,53,57],[58,62,65],[55,58,62],[57,61,64]], // Dm - Bb - Gm - A7
+      verse: [74,77,81,77, 82,81,79,77, 79,77,76,74, 73,0,76,0, 74,77,81,86, 85,81,79,77, 76,74,73,76, 74,0,0,0],
+      chorus:[86,85,86,89, 88,86,84,81, 82,81,82,86, 85,0,81,0, 86,88,89,93, 91,89,86,82, 85,88,86,85, 86,0,0,0],
+      desc:'168 BPM 新古典弦乐交响终极 Boss 曲，华丽巴洛克旋律与史诗级连打盛宴！'
+    },
+    {
+      id:'gz_citypop', name:'广州珠江霓虹夜', genre:'City Pop 都市复古', cat:'chill', bpm:110, bars:28, timbre:'rhodes', groove:'funk',
+      chords:[[53,56,60,63],[58,62,65,68],[51,55,58,62],[48,51,55,58]], // Fm7 - Bb7 - Ebmaj7 - Cm7
+      verse: [75,0,79,80, 79,0,75,72, 74,0,77,79, 77,0,0,0, 75,0,74,72, 70,0,74,77, 75,0,72,70, 72,0,0,0],
+      chorus:[84,0,82,80, 79,0,75,79, 82,0,80,77, 74,0,0,75, 79,0,82,84, 87,0,84,82, 80,0,79,75, 79,0,0,0],
+      desc:'80年代东京×广州珠江风复古 City Pop，丝滑七和弦与浪漫都市律动，极其耐听！'
+    },
+    {
+      id:'hz_rain', name:'杭州西湖夜雨', genre:'Chillwave 八音盒电音', cat:'chill', bpm:102, bars:26, timbre:'celesta', groove:'lofi',
+      chords:[[50,54,57,61],[59,62,66,69],[55,59,62,66],[57,61,64,69]], // Dmaj7 - Bm7 - Gmaj7 - A6
+      verse: [78,0,76,74, 0,0,71,0, 74,0,76,78, 81,0,0,0,  79,0,78,74, 0,0,71,74, 76,0,74,73, 74,0,0,0],
+      chorus:[86,0,85,81, 83,0,78,0, 81,0,78,76, 74,0,0,78, 83,0,81,78, 79,0,78,74, 76,0,78,81, 78,0,0,0],
+      desc:'晶莹剔透的西湖雨夜钢片琴与梦幻氛围垫音，温柔治愈、耳朵怀孕！'
+    },
+    {
+      id:'sh_swing', name:'上海外滩爵士夜', genre:'Electro Swing 复古摇摆', cat:'pop', bpm:124, bars:30, timbre:'brass', groove:'swing',
+      chords:[[57,60,64,67],[50,53,57,60],[52,56,59,62],[57,60,64,69]], // Am7 - Dm7 - E7 - Am6
+      verse: [76,0,79,80, 81,0,76,0, 77,0,74,72, 74,0,0,0, 76,0,79,80, 83,0,80,76, 81,0,79,76, 76,0,0,0],
+      chorus:[88,0,84,81, 83,0,80,76, 86,0,81,77, 79,0,76,0, 84,83,81,80, 81,0,84,88, 86,0,83,80, 81,0,0,0],
+      desc:'老上海外滩爵士铜管摇摆乐混搭现代电音鼓点，俏皮跳跃的爵士切分节奏！'
+    },
+    {
+      id:'zz_deep', name:'郑州商都流光', genre:'Deep House 深夜电子', cat:'pop', bpm:120, bars:30, timbre:'synthwave', groove:'house',
+      chords:[[55,58,62,65],[51,55,58,62],[48,51,55,58],[50,54,57,60]], // Gm7 - Ebmaj7 - Cm7 - D7
+      verse: [74,0,0,70, 74,0,77,0, 75,0,74,70, 67,0,0,0,  72,0,0,70, 72,0,75,0, 74,0,72,69, 70,0,0,0],
+      chorus:[79,0,77,74, 79,0,82,0, 81,0,79,75, 74,0,0,70, 75,0,77,79, 82,0,79,77, 74,0,77,75, 74,0,0,0],
+      desc:'深沉丝滑的 G 小调 Deep House 低频脉动与温暖和弦，深夜听歌沉浸感拉满。'
+    },
+    {
+      id:'qd_bossa', name:'青岛浮山湾微风', genre:'Bossa Nova 海滨吉他', cat:'chill', bpm:98, bars:24, timbre:'marimba', groove:'bossa',
+      chords:[[60,64,67,71],[57,60,64,67],[62,65,69,72],[55,59,62,65]], // Cmaj7 - Am7 - Dm7 - G7
+      verse: [76,0,74,0, 72,0,76,0, 74,0,72,69, 0,0,0,0,   74,0,76,0, 79,0,76,74, 71,0,74,0, 72,0,0,0],
+      chorus:[79,0,81,79, 76,0,72,0, 77,0,79,77, 74,0,69,0, 76,0,79,83, 81,0,79,76, 74,0,71,74, 72,0,0,0],
+      desc:'轻盈惬意的海滨 Bossa Nova 经典切分律动，慢速高准度刷 S+ 必玩曲目。'
+    },
+    {
+      id:'cq_phonk', name:'重庆8D立交漂移', genre:'Cyber Phonk 808牛铃', cat:'high', bpm:136, bars:32, timbre:'cowbell', groove:'phonk',
+      chords:[[53,56,60],[51,55,58],[49,53,56],[48,52,55]], // Fm - Eb - Db - C
+      verse: [77,0,77,80, 77,0,75,72, 75,0,77,80, 77,0,0,0, 80,0,80,84, 80,0,77,75, 72,0,75,77, 75,0,0,0],
+      chorus:[84,84,0,80, 84,0,87,84, 82,82,0,79, 80,0,77,0, 84,0,87,89, 87,0,84,80, 82,0,80,79, 80,0,0,0],
+      desc:'标志性金属 808 牛铃旋律线与厚重低音，夜晚穿梭重庆 8D 魔幻高架桥！'
+    },
+    {
+      id:'wh_8bit', name:'武汉江城像素梦', genre:'Chiptune 8-Bit 街机', cat:'pop', bpm:140, bars:32, timbre:'chip', groove:'pop',
+      chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]], // C - G - Am - F
+      verse: [72,76,79,0, 84,0,79,76, 74,77,79,0, 71,0,0,0, 72,76,79,84, 81,0,76,72, 77,79,81,79, 76,0,0,0],
+      chorus:[84,0,88,84, 86,0,83,79, 81,0,84,81, 79,0,76,0, 77,81,84,88, 86,0,83,79, 84,83,84,88, 84,0,0,0],
+      desc:'明快怀旧的红白机 8-Bit 像素电音，清脆方波跳跃旋律带来满满童年街机快乐！'
+    },
+    {
+      id:'cs_dnb', name:'湘江赤焰飙速', genre:'Liquid DnB 极速碎拍', cat:'high', bpm:162, bars:34, timbre:'rhodes', groove:'dnb',
+      chords:[[52,55,59,62],[48,52,55,59],[55,59,62,66],[50,54,57,61]], // Em7 - Cmaj7 - Gmaj7 - Dmaj7
+      verse: [76,0,79,0, 83,0,79,76, 74,0,76,0, 79,0,0,0,  81,0,79,76, 74,0,71,74, 76,0,74,71, 71,0,0,0],
+      chorus:[88,0,86,83, 86,0,88,0, 91,0,88,86, 83,0,0,79, 83,0,86,88, 90,0,86,83, 86,0,83,81, 83,0,0,0],
+      desc:'162 BPM 疾速 Liquid Drum & Bass 碎拍配流畅电钢旋律，行云流水般爽快！'
+    },
+    {
+      id:'proto3_psy', name:'协议3 量子迷宫', genre:'Psytrance 异域迷幻', cat:'high', bpm:148, bars:34, timbre:'trance', groove:'psy',
+      chords:[[52,56,59],[53,57,60],[50,53,57],[52,56,59]], // E - F - Dm - E (Phrygian Dominant!)
+      verse: [76,77,76,0, 80,0,77,76, 74,76,77,0, 76,0,0,0, 80,81,80,0, 83,0,80,77, 76,77,76,74, 76,0,0,0],
+      chorus:[88,0,89,88, 86,0,83,80, 81,0,83,86, 83,0,80,0, 88,89,92,0, 89,88,86,83, 80,83,86,89, 88,0,0,0],
+      desc:'极具辨识度的异域弗里吉亚音阶与滚动 16 分迷幻贝斯线，赛博科幻氛围炸裂！'
+    },
+    {
+      id:'nova_2027', name:'2027 零点超新星', genre:'Happy Hardcore 魔王曲', cat:'high', bpm:178, bars:40, timbre:'piano', groove:'trance',
+      chords:[[54,58,61],[49,53,56],[51,54,58],[59,63,66]], // F# - C# - D#m - B (Euphoric Rave!)
+      verse: [78,0,82,85, 87,0,85,82, 85,0,82,80, 78,0,0,0, 80,0,82,85, 87,0,90,0, 89,0,85,82, 85,0,0,0],
+      chorus:[90,0,89,87, 85,0,82,85, 87,0,90,92, 90,0,87,0, 85,87,90,94, 92,90,87,85, 87,89,90,92, 90,0,0,0],
+      desc:'全场最高 178 BPM 燃系狂欢钢琴魔王曲！副歌极度亢奋，敢挑战 MASTER 难度吗？'
+    }
+  ];
+
+  let genreCat = 'all';
+  const CATS = [['all','全部(20)'],['chill','轻松律动'],['pop','流行电音/国风'],['high','高能竞速/魔王']];
+
+  let selTrack = 0, selDiff = 0, noteSpeed = 1.5, audioOffset = 0, autoPlay = false;
+  let playing = false, startTime = 0, trackDur = 0, notes = [], sparks = [], laneFlash = [0,0,0,0], held = [false,false,false,false];
+  let score = 0, combo = 0, maxCombo = 0, fever = 0, judgeTxt = '', judgeCol = '#fff', judgeT = 0;
+  let stats = { perf:0, great:0, good:0, miss:0 };
+  let actx = null, masterBus = null, delayBus = null, noiseBuf = null, scheduledStep = 0;
+
+  const cv = document.getElementById('rc'), ctx = cv.getContext('2d');
+  let W = 960, H = 640;
+  function resize(){ W = cv.clientWidth; H = cv.clientHeight; cv.width = W; cv.height = H; }
+  resize(); addEventListener('resize', resize);
+
+  // Initialize Pure, Clean Studio Audio Bus (Zero Muddy Echo Buildup!)
+  function ensureAudio(){
+    if(actx){ if(actx.state === 'suspended') actx.resume(); return; }
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = actx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.ratio.value = 3;
+    const masterGain = actx.createGain(); masterGain.gain.value = 0.78;
+    comp.connect(masterGain); masterGain.connect(actx.destination);
+    masterBus = comp;
+
+    // Gentle, airy room-reverb send ONLY for the solo melody (never for chords or bass!)
+    const dly = actx.createDelay(); dly.delayTime.value = 0.21;
+    const fb = actx.createGain(); fb.gain.value = 0.13;
+    const wet = actx.createGain(); wet.gain.value = 0.22;
+    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
+    dly.connect(lp); lp.connect(fb); fb.connect(dly); lp.connect(wet); wet.connect(masterBus);
+    delayBus = dly;
+
+    noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.35, actx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for(let i=0;i<data.length;i++) data[i] = Math.random() * 2 - 1;
+  }
+
+  // === PURE CRYSTAL-CLEAR SOLO + WARM PAD ENGINE (Zero Muddy Stacking, Singing Lyrical Tone!) ===
+  function playLeadVoice(t, midi, dur, style, vol){
+    const freq = m2f(midi);
+    const g = actx.createGain(), f = actx.createBiquadFilter();
+    f.type = 'lowpass';
+
+    if(style === 'guzheng'){
+      // Silky Plucked Guzheng (pure triangle + delicate 2nd-harmonic shimmer, zero buzz)
+      const o1 = actx.createOscillator(), o2 = actx.createOscillator(), g2 = actx.createGain();
+      o1.type = 'triangle'; o2.type = 'sine';
+      o1.frequency.setValueAtTime(freq, t); o2.frequency.setValueAtTime(freq * 2, t);
+      f.frequency.setValueAtTime(2800, t); f.frequency.exponentialRampToValueAtTime(850, t + dur);
+      g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol * 1.15, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.35);
+      g2.gain.setValueAtTime(vol * 0.28, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      o1.connect(f); f.connect(g); g.connect(masterBus); g.connect(delayBus);
+      o2.connect(g2); g2.connect(masterBus);
+      o1.start(t); o2.start(t); o1.stop(t + dur * 1.4); o2.stop(t + 0.16);
+    } else if(style === 'marimba' || style === 'celesta'){
+      // Pure Wooden Marimba / Crystal Music-Box Celesta
+      const o1 = actx.createOscillator(), o2 = actx.createOscillator(), g2 = actx.createGain();
+      o1.type = 'sine'; o2.type = 'sine';
+      o1.frequency.setValueAtTime(freq, t); o2.frequency.setValueAtTime(freq * (style==='celesta'?3:4), t);
+      g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol * 1.25, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.001, t + (style==='celesta'?dur*1.5:dur*0.85));
+      g2.gain.setValueAtTime(vol * 0.18, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      o1.connect(g); o2.connect(g2); g2.connect(masterBus); g.connect(masterBus); g.connect(delayBus);
+      o1.start(t); o2.start(t); o1.stop(t + dur * 1.55); o2.stop(t + 0.09);
+    } else if(style === 'rhodes' || style === 'piano'){
+      // Warm Acoustic / Rhodes Electric Piano (velvety sine + soft triangle tine)
+      const o1 = actx.createOscillator(), o2 = actx.createOscillator(), g2 = actx.createGain();
+      o1.type = 'sine'; o2.type = 'triangle';
+      o1.frequency.setValueAtTime(freq, t); o2.frequency.setValueAtTime(freq * 2, t);
+      g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol * 1.25, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.4);
+      g2.gain.setValueAtTime(vol * (style==='piano'?0.26:0.15), t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o1.connect(g); o2.connect(g2); g2.connect(masterBus); g.connect(masterBus); g.connect(delayBus);
+      o1.start(t); o2.start(t); o1.stop(t + dur * 1.45); o2.stop(t + 0.2);
+    } else if(style === 'cowbell'){
+      // Clean Phonk Melodic Bell (musical, not harsh!)
+      const o1 = actx.createOscillator(), o2 = actx.createOscillator();
+      o1.type = 'triangle'; o2.type = 'sine';
+      o1.frequency.setValueAtTime(freq, t); o2.frequency.setValueAtTime(freq * 1.5, t);
+      f.type = 'bandpass'; f.frequency.value = freq * 1.2; f.Q.value = 1.6;
+      g.gain.setValueAtTime(vol * 1.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.75);
+      o1.connect(f); o2.connect(f); f.connect(g); g.connect(masterBus); g.connect(delayBus);
+      o1.start(t); o2.start(t); o1.stop(t + dur * 0.8); o2.stop(t + dur * 0.8);
+    } else if(style === 'chip'){
+      // Warm Retro Chiptune (softly filtered pulse)
+      const o = actx.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(freq, t);
+      f.frequency.value = 1850;
+      g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol * 0.55, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.85);
+      o.connect(f); f.connect(g); g.connect(masterBus); g.connect(delayBus);
+      o.start(t); o.stop(t + dur * 0.9);
+    } else {
+      // Smooth Singing Synth / Warm Strings / Soft Brass (single clean triangle + gentle low-pass sine blend — ZERO buzzy saw clash!)
+      const o1 = actx.createOscillator(), o2 = actx.createOscillator();
+      o1.type = 'triangle';
+      o2.type = (style==='brass'||style==='guitar'||style==='future') ? 'sawtooth' : 'sine';
+      o1.frequency.setValueAtTime(freq, t); o2.frequency.setValueAtTime(freq, t);
+      const g2 = actx.createGain(); g2.gain.value = (style==='brass'||style==='guitar') ? 0.28 : 0.35;
+      const atk = style==='strings' ? 0.045 : 0.014;
+      f.frequency.setValueAtTime(style==='brass'||style==='guitar'?2200:1850, t);
+      f.frequency.exponentialRampToValueAtTime(780, t + dur * 1.15);
+      g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol * 1.0, t + atk);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.2);
+      o1.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(masterBus); g.connect(delayBus);
+      o1.start(t); o2.start(t); o1.stop(t + dur * 1.25); o2.stop(t + dur * 1.25);
+    }
+  }
+
+  function playMusicalStep(when, step16, track){
+    if(!actx) return;
+    const t = Math.max(actx.currentTime + 0.01, when);
+    const stepDur = (60 / track.bpm) / 4;
+    const bar = Math.floor(step16 / 16);
+    const inBar = step16 % 16;
+    const isChorus = (bar % 8) >= 4;
+    const baseChord = track.chords[bar % track.chords.length];
+    const rootMidi = baseChord[0] - 12;
+    const style = track.timbre, gv = track.groove || 'pop';
+
+    // 1. Soft, Round Kick Drum
+    const isKick = gv==='lofi' ? (inBar===0 || inBar===10)
+      : gv==='bossa' ? (inBar===0 || inBar===6 || inBar===10)
+      : gv==='dnb' ? (inBar===0 || inBar===10)
+      : gv==='funk' ? (inBar===0 || inBar===6 || inBar===10)
+      : (inBar % 4 === 0);
+    if(isKick){
+      const ko = actx.createOscillator(), kg = actx.createGain();
+      ko.frequency.setValueAtTime(gv==='lofi'||gv==='bossa'?96:128, t);
+      ko.frequency.exponentialRampToValueAtTime(38, t + 0.11);
+      kg.gain.setValueAtTime(gv==='bossa'||gv==='lofi'?0.16:0.22, t);
+      kg.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      ko.connect(kg); kg.connect(masterBus); ko.start(t); ko.stop(t + 0.15);
+    }
+
+    // 2. Gentle Crisp Snare / Rimshot (never loud white-noise blast!)
+    const isSnare = gv==='bossa' ? (inBar===3 || inBar===6 || inBar===12) : (inBar===4 || inBar===12);
+    if(isSnare){
+      const ns = actx.createBufferSource(); ns.buffer = noiseBuf;
+      const bp = actx.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.value = gv==='bossa'?2200:1450; bp.Q.value = 1.4;
+      const ng = actx.createGain();
+      ng.gain.setValueAtTime(gv==='bossa'?0.045:0.075, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
+      ns.connect(bp); bp.connect(ng); ng.connect(masterBus); ns.start(t); ns.stop(t + 0.09);
+    }
+
+    // 3. Whisper-Soft Hi-Hat Tick
+    if(inBar % 2 === 0){
+      const hs = actx.createBufferSource(); hs.buffer = noiseBuf;
+      const hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 8500;
+      const hg = actx.createGain(); hg.gain.setValueAtTime(inBar%4===2 ? 0.022 : 0.011, t);
+      hg.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
+      hs.connect(hp); hs.connect(hg); hg.connect(masterBus); hs.start(t); hs.stop(t + 0.03);
+    }
+
+    // 4. Silky-Pure 3-Note Warm Chord Pad (ZERO detuned sawtooth, ZERO delay bleed, fades cleanly before next bar!)
+    const hitChord = inBar === 0 || (isChorus && (gv==='funk'||gv==='future') && inBar === 8);
+    if(hitChord){
+      const cDur = (inBar === 0 && !(isChorus && (gv==='funk'||gv==='future'))) ? stepDur * 13.5 : stepDur * 6.5;
+      baseChord.slice(0, 3).forEach(m => {
+        const o = actx.createOscillator(), f = actx.createBiquadFilter(), g = actx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(m2f(m), t);
+        f.type = 'lowpass'; f.frequency.value = 950;
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(isChorus ? 0.032 : 0.024, t + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, t + cDur);
+        o.connect(f); f.connect(g); g.connect(masterBus); // NO delayBus on chords -> ZERO muddy overlap!
+        o.start(t); o.stop(t + cDur + 0.02);
+      });
+    }
+
+    // 5. Pure Round Sine Sub-Bass (clean root notes, zero harsh harmonics!)
+    const hitBass = (inBar === 0 || inBar === 8) || ((gv==='funk'||gv==='bossa'||gv==='dnb') && inBar === 10);
+    if(hitBass){
+      const bo = actx.createOscillator(), bg = actx.createGain();
+      bo.type = 'sine';
+      bo.frequency.setValueAtTime(m2f(rootMidi), t);
+      bg.gain.setValueAtTime(0.001, t);
+      bg.gain.linearRampToValueAtTime(0.14, t + 0.015);
+      bg.gain.exponentialRampToValueAtTime(0.001, t + stepDur * 5.2);
+      bo.connect(bg); bg.connect(masterBus); bo.start(t); bo.stop(t + stepDur * 5.5);
+    }
+
+    // 6. Crystal-Clear Solo Singing Melody (ONE focused lead voice, natural sustain into rests, zero clutter!)
+    if(inBar % 2 === 0){
+      const seq = isChorus ? track.chorus : track.verse;
+      const idx = ((bar % 4) * 8 + (inBar / 2)) % seq.length;
+      const midi = seq[idx];
+      if(midi > 0){
+        const nextRest = seq[(idx + 1) % seq.length] === 0;
+        const nDur = stepDur * (nextRest ? 3.4 : 1.75);
+        playLeadVoice(t, midi, nDur, style, isChorus ? 0.135 : 0.115);
+      }
+    }
+  }
+
+  function bestKey(tid, d){ return `ny27:rhy2:${tid}:${d}`; }
+  function getBest(tid, d){ try{ return JSON.parse(localStorage.getItem(bestKey(tid,d)) || 'null'); }catch(e){ return null; } }
+  function saveBest(tid, d, data){
+    const prev = getBest(tid, d);
+    if(!prev || data.score > prev.score) try { localStorage.setItem(bestKey(tid,d), JSON.stringify(data)); } catch {}
+  }
+
+  function renderLobby(){
+    document.getElementById('genreFilter').innerHTML = CATS.map(([k,lbl])=>`
+      <button class="btn-out" style="padding:4px 10px;font-size:11.5px;${genreCat===k?'border-color:var(--red);background:rgba(255,36,66,.22);color:#fff;':''}" onclick="window._setCat('${k}')">${lbl}</button>
+    `).join('');
+    document.getElementById('songList').innerHTML = TRACKS.map((t,i)=>{
+      const cat = t.cat || (t.bpm<=116?'chill':t.bpm>=144?'high':'pop');
+      if(genreCat!=='all' && cat!==genreCat) return '';
+      const b = getBest(t.id, selDiff);
+      return `<div class="song-card ${i===selTrack?'on':''}" onclick="window._pickT(${i})">
+        <div><b>${i+1}. ${t.name}</b><span class="genre-tag">${t.genre}</span><small>BPM ${t.bpm} · ${Math.round(t.bars*4*60/t.bpm)}s</small></div>
+        <div class="rank-badge">${b ? b.rank : '--'}</div>
+      </div>`;
+    }).join('');
+    const t = TRACKS[selTrack], b = getBest(t.id, selDiff);
+    document.getElementById('dTitle').textContent = t.name;
+    document.getElementById('dSub').textContent = `${t.genre} · BPM ${t.bpm} · ${['EASY','HARD','MASTER'][selDiff]}`;
+    document.getElementById('dDesc').textContent = t.desc;
+    document.getElementById('bestLbl').textContent = b ? `${b.rank} · ${b.score.toLocaleString()}分 (${b.acc}% / ${b.maxCombo}连)` : '暂无记录';
+  }
+  window._setCat = c => { genreCat = c; renderLobby(); };
+  window._pickT = i => { selTrack = i; renderLobby(); };
+  document.querySelectorAll('#diffRow .diff-btn').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#diffRow .diff-btn').forEach(x=>x.classList.remove('on')); b.classList.add('on'); selDiff = Number(b.dataset.d); renderLobby();
+  });
+  document.getElementById('spdRng').oninput = e => { noteSpeed = Number(e.target.value)/10; document.getElementById('spdLbl').textContent = noteSpeed.toFixed(1)+'×'; };
+  document.getElementById('offRng').oninput = e => { audioOffset = Number(e.target.value); document.getElementById('offLbl').textContent = audioOffset+'ms'; };
+  document.getElementById('autoChk').onchange = e => { autoPlay = e.target.checked; };
+
+  // Quick 4-bar preview in lobby!
+  document.getElementById('previewBtn').onclick = () => {
+    ensureAudio();
+    const tr = TRACKS[selTrack], stepDur = (60 / tr.bpm) / 4, t0 = actx.currentTime + 0.05;
+    for(let s=0; s<32; s++) playMusicalStep(t0 + s * stepDur, 64 + s, tr);
+  };
+
+  function buildChart(track, diff){
+    const beat = 60 / track.bpm;
+    const out = [];
+    let seed = track.bpm * 997 + diff * 313 + track.id.charCodeAt(0) * 131;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const stepDiv = diff === 0 ? 1 : diff === 1 ? 2 : 4;
+    const density = diff === 0 ? 0.64 : diff === 1 ? 0.56 : 0.45;
+    let lastLane = 0;
+
+    for(let bar = 1; bar < track.bars; bar++){
+      for(let s = 0; s < 4 * stepDiv; s++){
+        const t = (bar * 4 + s / stepDiv) * beat;
+        const onBeat = (s % stepDiv === 0);
+        if(!onBeat && rnd() > density) continue;
+        if(onBeat && rnd() > 0.88 && diff === 0) continue;
+        let lane = (lastLane + 1 + Math.floor(rnd() * 3)) % 4;
+        lastLane = lane;
+        const isHold = (diff >= 1 && onBeat && rnd() < 0.16);
+        const holdDur = isHold ? beat * (diff === 2 ? 0.75 : 1.0) : 0;
+        out.push({ t, lane, hold:holdDur, hit:false, holding:false, done:false });
+        if((diff === 1 && onBeat && rnd() < 0.22) || (diff === 2 && rnd() < 0.26)){
+          const lane2 = (lane + 1 + Math.floor(rnd()*2)) % 4;
+          out.push({ t, lane:lane2, hold:0, hit:false, holding:false, done:false });
+        }
+      }
+    }
+    out.sort((a,b)=>a.t - b.t);
+    return { list: out, dur: (track.bars + 1) * 4 * beat };
+  }
+
+  function hitSound(lane){
+    if(!actx) return;
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime([587, 659, 784, 880][lane], t);
+    g.gain.setValueAtTime(0.055, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    o.connect(g); g.connect(masterBus); o.start(t); o.stop(t + 0.06);
+  }
+
+  function startTrack(){
+    ensureAudio();
+    const track = TRACKS[selTrack];
+    const built = buildChart(track, selDiff);
+    notes = built.list; trackDur = built.dur;
+    score = 0; combo = 0; maxCombo = 0; fever = 0; scheduledStep = 0;
+    stats = { perf:0, great:0, good:0, miss:0 };
+    sparks = []; judgeTxt = ''; playing = true;
+    startTime = actx.currentTime + 1.0;
+    document.getElementById('lobby').classList.add('hidden');
+    document.getElementById('resModal').classList.add('hidden');
+  }
+
+  function registerHit(n, diffMs){
+    const abs = Math.abs(diffMs);
+    const mult = fever >= 60 ? 8 : fever >= 30 ? 4 : fever >= 12 ? 2 : 1;
+    if(abs <= 50){ stats.perf++; score += 300 * mult; combo++; fever = Math.min(80, fever + 2); judgeTxt = 'PERFECT'; judgeCol = '#22e5ff'; }
+    else if(abs <= 100){ stats.great++; score += 200 * mult; combo++; fever = Math.min(80, fever + 1); judgeTxt = 'GREAT'; judgeCol = '#ffd666'; }
+    else { stats.good++; score += 100 * mult; combo++; judgeTxt = 'GOOD'; judgeCol = '#a7f3d0'; }
+    maxCombo = Math.max(maxCombo, combo);
+    judgeT = 0.55; n.hit = true; if(n.hold <= 0) n.done = true; else n.holding = true;
+    hitSound(n.lane);
+    sparks.push({ lane:n.lane, r:10, life:0.32, col: n.lane===0||n.lane===3?'#ff2442':'#22e5ff' });
+  }
+
+  function pressLane(lane){
+    held[lane] = true; laneFlash[lane] = 1;
+    document.querySelector(`.tkey[data-l="${lane}"]`)?.classList.add('lit');
+    if(!playing || autoPlay) return;
+    const nowT = actx.currentTime - startTime - audioOffset / 1000;
+    let best = null, bestD = 0.155;
+    for(const n of notes){
+      if(n.done || n.hit || n.lane !== lane) continue;
+      const d = Math.abs(n.t - nowT);
+      if(d < bestD){ bestD = d; best = n; }
+    }
+    if(best) registerHit(best, (best.t - nowT) * 1000);
+  }
+  function releaseLane(lane){
+    held[lane] = false;
+    document.querySelector(`.tkey[data-l="${lane}"]`)?.classList.remove('lit');
+    for(const n of notes){ if(n.holding && n.lane === lane){ n.holding = false; n.done = true; } }
+  }
+
+  const KEYMAP = { d:0, f:1, j:2, k:3 };
+  addEventListener('keydown', e => { const l = KEYMAP[e.key.toLowerCase()]; if(l !== undefined && !e.repeat) pressLane(l); });
+  addEventListener('keyup', e => { const l = KEYMAP[e.key.toLowerCase()]; if(l !== undefined) releaseLane(l); });
+  document.querySelectorAll('.tkey').forEach(el => {
+    const l = Number(el.dataset.l);
+    el.addEventListener('pointerdown', e => { e.preventDefault(); pressLane(l); });
+    el.addEventListener('pointerup', () => releaseLane(l));
+    el.addEventListener('pointerleave', () => { if(held[l]) releaseLane(l); });
+  });
+
+  function finishTrack(){
+    playing = false;
+    const track = TRACKS[selTrack];
+    const total = Math.max(1, stats.perf + stats.great + stats.good + stats.miss);
+    const acc = Math.round(((stats.perf + stats.great*0.75 + stats.good*0.45) / total) * 1000) / 10;
+    const rank = acc >= 97 && stats.miss === 0 ? 'S+' : acc >= 92 ? 'S' : acc >= 84 ? 'A' : acc >= 72 ? 'B' : 'C';
+    if(!autoPlay) saveBest(track.id, selDiff, { score, acc, maxCombo, rank });
+    document.getElementById('resRank').textContent = rank;
+    document.getElementById('resTitle').textContent = `${track.name} · ${['EASY','HARD','MASTER'][selDiff]}`;
+    document.getElementById('resBody').innerHTML = `曲风：${track.genre}<br>总分：<b style="color:var(--gold);">${score.toLocaleString()}</b> · 准度：<b style="color:var(--cyan);">${acc}%</b> · 最大连击：<b>${maxCombo}</b><br>PERFECT ${stats.perf} · GREAT ${stats.great} · GOOD ${stats.good} · MISS <b style="color:#ff5a70;">${stats.miss}</b>`;
+    const txt = `【赛博节拍 2027 · 节奏大师战绩】\n🎵 ${autoPlay?'自动演练 · ':''}${track.name} (${track.genre} · ${['EASY','HARD','MASTER'][selDiff]})\n🏆 评级：${rank} · 总分 ${score.toLocaleString()} · 准度 ${acc}% · 最大连击 ${maxCombo}\n🎉 BrainyXia 2027 跨年站`;
+    const cb = document.getElementById('copyRhyBtn');
+    cb.onclick = () => { navigator.clipboard?.writeText(txt); cb.textContent = '✅ 已复制！'; };
+    try{ parent.result(window, cb, txt, {win:rank!=='C', title:(autoPlay?'自动演练 · ':'')+rank+' · '+track.name, n:score}); }catch(e){}
+    document.getElementById('resModal').classList.remove('hidden');
+    renderLobby();
+  }
+
+  document.getElementById('playTrackBtn').onclick = startTrack;
+  document.getElementById('retryRhyBtn').onclick = startTrack;
+  document.getElementById('toLobbyBtn').onclick = () => { document.getElementById('resModal').classList.add('hidden'); document.getElementById('lobby').classList.remove('hidden'); };
+  document.getElementById('backLobbyBtn').onclick = () => { playing = false; document.getElementById('lobby').classList.remove('hidden'); document.getElementById('resModal').classList.add('hidden'); renderLobby(); };
+
+  function loop(){
+    const track = TRACKS[selTrack];
+    ctx.clearRect(0, 0, W, H);
+    const topW = Math.min(220, W * 0.24), botW = Math.min(540, W * 0.88);
+    const topY = 24, judgeY = H - 104;
+    const laneX = (lane, p) => {
+      const w = topW + (botW - topW) * p;
+      const x0 = (W - w) * 0.5;
+      return { x: x0 + (lane / 4) * w, lw: w / 4 };
+    };
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo((W-topW)/2, topY); ctx.lineTo((W+topW)/2, topY);
+    ctx.lineTo((W+botW)/2, H); ctx.lineTo((W-botW)/2, H); ctx.closePath();
+    ctx.fillStyle = 'rgba(10,14,24,0.92)'; ctx.fill();
+    ctx.strokeStyle = '#ff2442'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    for(let l=0;l<4;l++){
+      const tL = laneX(l, 0), bL = laneX(l, 1);
+      if(l>0){ ctx.strokeStyle='rgba(255,255,255,0.16)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(tL.x, topY); ctx.lineTo(bL.x, H); ctx.stroke(); }
+      if(laneFlash[l] > 0){
+        laneFlash[l] = Math.max(0, laneFlash[l] - 0.08);
+        const col = (l===0||l===3) ? '255,36,66' : '34,229,255';
+        const g = ctx.createLinearGradient(0, topY, 0, judgeY);
+        g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${0.36*laneFlash[l]})`);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(tL.x, topY); ctx.lineTo(tL.x+tL.lw, topY); ctx.lineTo(bL.x+bL.lw, judgeY); ctx.lineTo(bL.x, judgeY); ctx.closePath(); ctx.fill();
+      }
+    }
+
+    ctx.shadowColor = '#22e5ff'; ctx.shadowBlur = 16;
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo((W-botW)/2, judgeY); ctx.lineTo((W+botW)/2, judgeY); ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    if(playing && actx){
+      const nowT = actx.currentTime - startTime - audioOffset / 1000;
+      const stepDur = (60 / track.bpm) / 4;
+      while(scheduledStep * stepDur < nowT + 0.30 && scheduledStep < track.bars * 16){
+        playMusicalStep(startTime + scheduledStep * stepDur, scheduledStep, track);
+        scheduledStep++;
+      }
+
+      const travel = 1.65 / noteSpeed;
+      for(const n of notes){
+        if(n.done) continue;
+        if(autoPlay && !n.hit && Math.abs(n.t - nowT) < 0.025){
+          laneFlash[n.lane] = 1; registerHit(n, 0);
+        }
+        if(n.holding){
+          if(nowT >= n.t + n.hold){ n.holding = false; n.done = true; score += 150; }
+          else if(!autoPlay && !held[n.lane]){ n.holding = false; n.done = true; }
+        }
+        if(!n.hit && nowT - n.t > 0.155){
+          n.done = true; stats.miss++; combo = 0; fever = Math.max(0, fever - 8);
+          judgeTxt = 'MISS'; judgeCol = '#ff4d6d'; judgeT = 0.5; continue;
+        }
+        const p = 1 - (n.t - nowT) / travel;
+        if(p < -0.1 || p > 1.15) continue;
+        const pp = Math.max(0, Math.min(1.1, p * p * 0.55 + p * 0.45));
+        const pos = laneX(n.lane, pp);
+        const ny = topY + (judgeY - topY) * pp;
+        const col = (n.lane===0||n.lane===3) ? '#ff2442' : '#22e5ff';
+
+        if(n.hold > 0){
+          const pEnd = 1 - (n.t + n.hold - nowT) / travel;
+          const pe = Math.max(0, Math.min(1, pEnd * pEnd * 0.55 + pEnd * 0.45));
+          const posE = laneX(n.lane, pe), nyE = topY + (judgeY - topY) * pe;
+          ctx.fillStyle = (n.lane===0||n.lane===3) ? 'rgba(255,36,66,0.45)' : 'rgba(34,229,255,0.45)';
+          ctx.beginPath();
+          ctx.moveTo(posE.x + posE.lw*0.24, nyE); ctx.lineTo(posE.x + posE.lw*0.76, nyE);
+          ctx.lineTo(pos.x + pos.lw*0.76, ny); ctx.lineTo(pos.x + pos.lw*0.24, ny); ctx.closePath(); ctx.fill();
+        }
+        if(!n.hit){
+          const nh = 10 + 10 * pp;
+          ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 12;
+          ctx.fillRect(pos.x + 4, ny - nh/2, pos.lw - 8, nh);
+          ctx.fillStyle = '#fff'; ctx.fillRect(pos.x + 8, ny - 2, pos.lw - 16, 4);
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      for(let i=sparks.length-1;i>=0;i--){
+        const sp = sparks[i]; sp.life -= 0.02; sp.r += 4;
+        if(sp.life <= 0){ sparks.splice(i,1); continue; }
+        const pos = laneX(sp.lane, 1);
+        ctx.save(); ctx.globalAlpha = sp.life * 3; ctx.strokeStyle = sp.col; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(pos.x + pos.lw/2, judgeY, sp.r, 0, Math.PI*2); ctx.stroke(); ctx.restore();
+      }
+
+      if(combo > 1){
+        ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.font = '900 44px Consolas,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(String(combo), W/2, H*0.42);
+        ctx.fillStyle = '#22e5ff'; ctx.font = '800 13px sans-serif'; ctx.fillText('COMBO', W/2, H*0.42 + 22);
+      }
+      if(judgeT > 0){
+        judgeT -= 0.02;
+        ctx.fillStyle = judgeCol; ctx.font = '900 24px Consolas,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(judgeTxt, W/2, judgeY - 46);
+      }
+
+      const tot = stats.perf + stats.great + stats.good + stats.miss;
+      const acc = tot ? ((stats.perf + stats.great*0.75 + stats.good*0.45)/tot*100).toFixed(1) : '100.0';
+      document.getElementById('scoreEl').textContent = String(score).padStart(6,'0');
+      document.getElementById('comboEl').textContent = combo;
+      document.getElementById('accEl').textContent = acc + '%';
+      const mult = fever >= 60 ? 8 : fever >= 30 ? 4 : fever >= 12 ? 2 : 1;
+      document.getElementById('feverEl').textContent = mult + '×';
+
+      if(nowT >= trackDur) finishTrack();
+    }
+    ctx.restore();
+    requestAnimationFrame(loop);
+  }
+
+  renderLobby();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

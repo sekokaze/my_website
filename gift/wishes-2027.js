@@ -6,11 +6,14 @@
   const base='https://rezqqvbuhiyzulicjstd.supabase.co';
   const active=()=>dan&&!view&&!document.hidden&&navigator.onLine;
   function label(){
+    consent.disabled=!!sim||!!button.disabled;
+    el('publishNote').hidden=!consent.checked;
     button.textContent=consent.checked?'公开发送':'✧　仅本机放飞';
     status.textContent=ready?'公开弹幕在线':'仅本机 · 公开弹幕未连接';
   }
   consent.checked=false;
   consent.onchange=label;
+  el('preview').addEventListener('click',()=>{consent.checked=false;label()});
   async function rpc(body){
     const response=await fetch(base+'/rest/v1/rpc/ny2027',{
       method:'POST',headers:{apikey:key,'Content-Type':'application/json'},
@@ -45,7 +48,7 @@
     const nickname=el('nick').value.trim()||'追星人', blessing=el('wish').value.trim();
     if(!blessing||button.disabled)return toast('请先写下愿望');
     window.presets2027?.yieldToHuman();
-    const publish=consent.checked;
+    const publish=!sim&&consent.checked;
     consent.checked=false;
     label();
     if(!publish||!ready||!active()){
@@ -64,7 +67,7 @@
     }catch{
       toast('公开结果未知，可能已发送，不会自动重发');
       restart(true);
-    }finally{button.disabled=consent.disabled=false}
+    }finally{button.disabled=false;label()}
   };
   function restart(failed=false){
     const id=++generation;
