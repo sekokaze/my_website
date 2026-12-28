@@ -14,6 +14,7 @@
 
   const CITY_IMGS = {"sh_fw": "ny27/cities/sh_fw.webp", "sz": "ny27/cities/sz.webp", "hz": "ny27/cities/hz.webp", "cq_fw": "ny27/cities/cq_fw.webp", "cs": "ny27/cities/cs.webp", "zz_fw": "ny27/cities/zz_fw.webp", "wh": "ny27/cities/wh.webp", "qd_fw": "ny27/cities/qd_fw.webp", "xm": "ny27/cities/xm.webp", "sh": "ny27/cities/sh.webp", "hz_fw": "ny27/cities/hz_fw.webp", "qd": "ny27/cities/qd.webp", "cs_fw": "ny27/cities/cs_fw.webp", "zz": "ny27/cities/zz.webp", "sz_fw": "ny27/cities/sz_fw.webp", "gz": "ny27/cities/gz.webp", "gz_fw": "ny27/cities/gz_fw.webp", "wh_fw": "ny27/cities/wh_fw.webp", "cq": "ny27/cities/cq.webp", "xm_fw": "ny27/cities/xm_fw.webp"};
   const imgCache = {};
+  let displayedKey;
   let curCity='sz';try{curCity=localStorage.getItem('ny27:city')||'sz'}catch{}
   if (!CITIES.some(c => c.id === curCity)) curCity = 'sz';
   let isAfterMidnight = false;
@@ -26,7 +27,11 @@
       return null;
     }
     const img = new Image();
-    img.onload = () => { drawCyberCity(ctx('sky'),W,H,curCity,isAfterMidnight); };
+    img.onload = () => {
+      if (key === curCity + (isAfterMidnight ? '_fw' : ''))
+        drawCyberCity(ctx('sky'), W, H, curCity, isAfterMidnight);
+    };
+    img.onerror = () => { delete imgCache[key]; };
     img.src = CITY_IMGS[key];
     imgCache[key] = img;
     return img.complete && img.naturalWidth ? img : null;
@@ -37,11 +42,14 @@
     c.fillStyle = '#070a10';
     c.fillRect(0, 0, w, h);
 
-    // Use firework variant when festive (after midnight or preview) or home hero default?
-    // Wait: on home screen before midnight -> no-firework city photo (live #fx canvas adds fireworks);
-    // at midnight / 10s preview -> switch to *_fw city photo!
-    const key = festive ? (cityId + '_fw') : cityId;
-    const img = getCityImage(key);
+    const key = cityId + (festive ? '_fw' : '');
+    // Keep the last decoded skyline while a new scene is in flight.
+    const ready = getCityImage(key);
+    if (ready && c.canvas === el('sky')) {
+      displayedKey = key;
+      c.canvas.dataset.rendered = key;
+    }
+    const img = ready || imgCache[displayedKey];
     if (img) {
       const iw = img.naturalWidth, ih = img.naturalHeight;
       const scale = Math.max(w / iw, h / ih);
@@ -102,8 +110,14 @@
     }
     paint();
   });
+ let warming;
  function paint(){
- const key=curCity+((sim||target)<=Date.now()?'_fw':'')
+ const ms=(sim||target)-Date.now();
+ if(ms>0 && ms<=60000 && warming!==curCity){
+   warming=curCity;
+   getCityImage(curCity+'_fw');
+ }
+ const key=curCity+(ms<=0?'_fw':'')
  isAfterMidnight=key.endsWith('_fw');document.body.classList.toggle('after-midnight',isAfterMidnight)
  if(el('sky').dataset.scene!==key){
  el('sky').dataset.scene=key
