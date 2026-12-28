@@ -32,7 +32,7 @@ body:has(dialog[open]){overflow:hidden}
 <div id="cityBar"></div><aside id="homeBoard" class="panel"><div class="hb-head"><b>🏆 2027 跨年公开榜</b></div><div id="hbTabs"></div><div id="hbRows"></div></aside>
 <button id=dmTogglePill>弹幕 <span class=dm-badge>开</span></button></section>
 <style>
-#identity{display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap;color:#ffe1a3;font-size:13px}#identity button, #identity input,#boards button{padding:8px 13px}#identity input{width:125px;font-size:16px}#book{max-width:630px}#paper{white-space:pre-line;line-height:1.95;text-align:justify;color:#ffefd6}#paper h2{text-align:center;color:#ffcf82;font-size:28px;margin:10px}#paper p:first-of-type{color:#ffe4a7;font:19px/1.9 serif;text-align:center}#book button{margin:4px}#book summary{cursor:pointer;padding:12px;color:var(--g)}#boards{max-width:none;padding:16px}#boards p{margin:6px auto}#rows div{padding:8px;border-top:1px solid #ffffff22;overflow-wrap:anywhere}#photo{border:1px solid #cea26d;border-radius:18px;color:#ffda95;background:#071630;width:min(440px,95vw);text-align:center}#photo img{width:auto;max-width:100%;max-height:67dvh;display:block;margin:auto auto 12px}#photo::backdrop{background:#010716dd}#games button:nth-child(-n+3){border-color:#edbb74;background:linear-gradient(140deg,#503050,#0d2043)}#games button{width:100%}#games small{letter-spacing:0}#rare{background:#48233e;padding:14px;border-radius:15px}#book{padding:20px}#book .label{letter-spacing:2px}button:disabled{opacity:.7;cursor:default}#player b{font-size:13px}main{min-height:calc(100svh - 210px)}
+#identity{display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap;color:#ffe1a3;font-size:13px}#identity button, #identity input,#boards button{padding:8px 13px}#identity input{width:125px;font-size:16px}#book{max-width:630px}#paper{white-space:pre-line;line-height:1.95;text-align:justify;color:#ffefd6}#paper h2{text-align:center;color:#ffcf82;font-size:28px;margin:10px}#paper p:first-of-type{color:#ffe4a7;font:19px/1.9 serif;text-align:center}#book button{margin:4px}#book summary{cursor:pointer;padding:12px;color:var(--g)}#boards{max-width:none;padding:16px}#boards p{margin:6px auto}#rows div{padding:8px;border-top:1px solid #ffffff22;overflow-wrap:anywhere}#photo{border:1px solid #cea26d;border-radius:18px;color:#ffda95;background:#071630;width:min(440px,95vw);text-align:center}#photo img{width:auto;max-width:100%;max-height:67dvh;display:block;margin:auto auto 12px}#photo.busy img,#photo.busy a,#photo.busy p:last-child{display:none!important}#photo::backdrop{background:#010716dd}#games button:nth-child(-n+3){border-color:#edbb74;background:linear-gradient(140deg,#503050,#0d2043)}#games button{width:100%}#games small{letter-spacing:0}#rare{background:#48233e;padding:14px;border-radius:15px}#book{padding:20px}#book .label{letter-spacing:2px}button:disabled{opacity:.7;cursor:default}#player b{font-size:13px}main{min-height:calc(100svh - 210px)}
 </style>
 <section hidden><div id=book><div class=label>FORTUNE　·　2027</div><h1>跨年行大运</h1>
 <div class="fortune-stage" id=cyberFortuneStage>
@@ -64,7 +64,7 @@ body:has(dialog[open]){overflow:hidden}
       </div>
     </div><div hidden id=paper></div><details id=fullText><summary>查看完整解析</summary><div id=meaning></div></details><p><small>北京时间每整点刷新 · 每个昵称限抽一次 · 共 120 签 · 仅供娱乐</small></p>
 <div id=rare></div><details><summary id=progress></summary><div id=history></div></details></div></section>
-<dialog id=photo><img alt="长按保存海报"><a class=gold style="display:inline-block;padding:11px 21px;border-radius:30px;text-decoration:none">下载 PNG</a> <button onclick="this.closest('dialog').close()">关闭</button><p>也可长按图片保存</p></dialog>
+<dialog id=photo><p role=status hidden></p><img alt="长按保存海报"><a class=gold style="display:inline-block;padding:11px 21px;border-radius:30px;text-decoration:none">下载 PNG</a> <button onclick="this.closest('dialog').close()">关闭</button><p>也可长按图片保存</p></dialog>
 <style>body:has(#home[hidden]) #fx{z-index:-1}#editions button[aria-pressed=true]{background:#bd162f;color:white;border-color:#ff6b81}#tabs{gap:4px}#tabs button{font-size:clamp(12px,3vw,15px);padding:10px 6px}#tabs button{flex:1}#rows{max-height:210px;overflow:auto}#book details{margin-top:12px}</style>
 
 <section hidden id=personality><div id=quizPanel></div><div hidden id=profilePanel></div></section>
@@ -114,14 +114,30 @@ el('clock').innerHTML=sec?[Math.floor(sec/86400),Math.floor(sec/3600)%24,Math.fl
 if(sec<=10){burst(W/2,H*.35);if(!sec)party=performance.now()+12000}}
 setInterval(tick,150);tick();el('preview').onclick=()=>{sim=sim?0:Date.now()+10000;party=0;last=-1;tick();el('preview').textContent=sim?'↶　退出预演':'▷　预演最后 10 秒'};
 const player=el('player');
+// The handover embeds this palette only in the six classic game frames.
+const classicGames=new Set(['amazing-monopoly.html', 'amazing-tycoon.html', 'hijacker-hunter.html', 'inventory-breakout.html', 'logistics-snake.html', 'the-acos-reflex.html']);
+const classicTheme=`
+html,body{background:#070a10!important;color:#f8fafc!important;color-scheme:dark;font-family:"PingFang SC","Microsoft YaHei",sans-serif!important}
+.bg-slate-900,.bg-slate-800,.bg-gray-800,.bg-gray-900,.bg-white,.panel,.card,.modal-content,.hud,header,footer{background:#10141e!important;color:#f8fafc!important;border-color:#ff1f3d88!important}
+.metric-card,.score-box,.theme-light,.card-front,.tile-prop,.dice-btn-style,.bg-gray-50,.bg-gray-100,.bg-gray-200,.bg-gray-300,.bg-blue-50,.bg-blue-100,.bg-yellow-100,.bg-red-100{background:#181e2c!important;color:#f1f5f9!important;border-color:#ff1f3d66!important}
+.text-gray-400,.text-gray-500,.text-gray-600,.text-gray-700,.text-gray-800,.text-gray-900,.tile-name,.tile-price{color:#e2e8f0!important}
+.text-blue-600,.text-blue-800{color:#22e5ff!important}
+.text-yellow-800,.text-orange-600{color:#ff5a70!important}
+.bg-blue-600,.bg-orange-500,.btn-primary{background:linear-gradient(180deg,#ef1e39,#b80c22)!important;color:#fff!important}
+canvas{background-color:#0b0f18;box-shadow:0 0 20px #ff1f3d33;outline:1px solid #ff1f3d55}
+/* Some special tiles, hints and the shipping button retain light backgrounds. */
+.tile:not(.tile-prop),.tile:not(.tile-prop) .tile-name,#click-btn.theme-orange *,
+#start-hint p,#touch-hint span,.card-back .text-gray-700{color:#182232!important}
+`;
 function loadGame(card){
   const frame=document.createElement('iframe');
   frame.title=el('gameName').textContent=card.querySelector('b').textContent;
+  const classic=classicGames.has(card.dataset.game);
   const challenge=/^game[123]-/.test(card.dataset.game);
   frame.src='../games/'+card.dataset.game+(challenge?'?v=2':'');
   player.querySelector('.game-loading')?.remove();
   const loading=document.createElement('span');
-  if(challenge){
+  if(challenge||classic){
     loading.className='game-loading';
     loading.setAttribute('role','status');
     loading.style='position:absolute;inset:52px 0 0;display:grid;place-items:center;color:#ffe1a3;background:#070a10';
@@ -131,10 +147,16 @@ function loadGame(card){
   }
   player.querySelector('iframe')?.remove();
   frame.onload=()=>{
-    if(challenge){
-      if(!frame.contentDocument?.getElementById('settleBtn')?.onclick){
+    if(challenge||classic){
+      const doc=frame.contentDocument;
+      if(!doc?.body || (challenge && !doc.getElementById('settleBtn')?.onclick)){
         loading.textContent='载入失败，请点右上角重新加载';
         return;
+      }
+      if(classic){
+        const theme=doc.createElement('style');
+        theme.textContent=classicTheme;
+        doc.head.append(theme);
       }
       frame.style.visibility='visible';
       loading.remove();
@@ -158,4 +180,4 @@ player.onclose=()=>{player.querySelector('iframe')?.remove();player.querySelecto
 el('lobby').onclick=()=>player.close();
 el('backHome').onclick=()=>$('nav button').click();
 all('nav button').forEach((b,i)=>b.onclick=()=>{if(i&&sim)el('preview').click();view=i;all('section').forEach((s,j)=>s.hidden=i!==j);all('nav button').forEach((a,j)=>a.classList.toggle('on',i===j));el('stream').hidden=!!i;if(i)el('stream').replaceChildren();el('toggle').hidden=!!i;$('footer span:last-child').hidden=!!i;el('identity').classList.remove('open');el('scope').hidden=!!i;scrollTo(0,0)});
-</script><script src="ny27/cities.js"></script><script src="fortunes-2027.js"></script><script src="arcade-2027.js?v=2"></script><script src="presets-2027.js"></script><script src="wishes-2027.js"></script><script src="ny27/team.js"></script></html>
+</script><script src="ny27/cities.js?v=poster3"></script><script src="fortunes-2027.js"></script><script src="arcade-2027.js?v=3"></script><script src="presets-2027.js"></script><script src="wishes-2027.js"></script><script src="ny27/team.js"></script></html>

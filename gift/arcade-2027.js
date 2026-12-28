@@ -412,10 +412,24 @@
     boards();
   }
 window.__NY27_MBTI_PORTRAITS={"EARD": "ny27/mbti/EARD.webp", "EARV": "ny27/mbti/EARV.webp", "EASD": "ny27/mbti/EASD.webp", "EASV": "ny27/mbti/EASV.webp", "EORD": "ny27/mbti/EORD.webp", "EORV": "ny27/mbti/EORV.webp", "EOSD": "ny27/mbti/EOSD.webp", "EOSV": "ny27/mbti/EOSV.webp", "IARD": "ny27/mbti/IARD.webp", "IARV": "ny27/mbti/IARV.webp", "IASD": "ny27/mbti/IASD.webp", "IASV": "ny27/mbti/IASV.webp", "IORD": "ny27/mbti/IORD.webp", "IORV": "ny27/mbti/IORV.webp", "IOSD": "ny27/mbti/IOSD.webp", "IOSV": "ny27/mbti/IOSV.webp"};
-  const quizPoster = (title, tag, lines, t, score) => {
+  let posterRequest = 0;
+  const quizPoster = async (title, tag, lines, t, score) => {
+    const id = ++posterRequest, dialog = el('photo'), status = dialog.querySelector('[role=status]');
+    dialog.classList.add('busy');
+    status.hidden = false;
+    status.textContent = '正在载入城市焰火…';
+    $('#photo img').removeAttribute('src');
+    $('#photo a').removeAttribute('href');
+    dialog.showModal();
     const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1620;
     const c = canvas.getContext('2d');
-    landscape(c, 1080, 1620);
+    try {
+      await drawPosterCity(c);
+    } catch {
+      if (id === posterRequest) status.textContent = '城市焰火载入失败，请关闭后重新生成';
+      return;
+    }
+    if (id !== posterRequest || !dialog.open) return;
     c.fillStyle = 'rgba(10,14,22,0.88)'; c.fillRect(68, 150, 944, 1310);
     c.strokeStyle = '#ff1f3d'; c.lineWidth = 4; c.strokeRect(48, 48, 984, 1524);
     c.strokeStyle = 'rgba(34,229,255,0.45)'; c.lineWidth = 1.5; c.strokeRect(64, 64, 952, 1492);
@@ -447,7 +461,8 @@ window.__NY27_MBTI_PORTRAITS={"EARD": "ny27/mbti/EARD.webp", "EARV": "ny27/mbti/
     pline('BrainyXia 头脑风暴科技 · 跨境聊聊群 2027', 1408, 26, '#ff4d6a');
     pline('十城跨年 · 仅供娱乐', 1510, 24, '#94a3b8');
     const a = $('#photo a'); a.href = $('#photo img').src = canvas.toDataURL(); a.download = title + '-2027赛博贺岁.png';
-    el('photo').showModal();
+    status.hidden = true;
+    dialog.classList.remove('busy');
   };
 
 // 50-Question Cross-Border MBTI Engine + 16 Character SVG Portraits

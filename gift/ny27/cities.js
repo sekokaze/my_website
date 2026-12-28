@@ -83,6 +83,14 @@
 
   window.landscape = (c, w, h) => drawCyberCity(c, w, h, curCity, isAfterMidnight);
 
+  // A poster always uses the festive version of the selected city, independently of the countdown.
+  window.drawPosterCity = async (c) => {
+    const city = curCity, key = city + '_fw';
+    const image = getCityImage(key) || imgCache[key];
+    await image.decode();
+    drawCyberCity(c, c.canvas.width, c.canvas.height, city, true);
+  };
+
   function renderCityBar() {
     const bar = el('cityBar');
     if (!bar) return;
