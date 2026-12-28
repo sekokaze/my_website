@@ -165,19 +165,19 @@
     }
   }
   function scoreKey(i) {
-    return 'ny27:rank:' + i;
+    return 'ny27:v2:rank:' + i;
   }
   function cmp(i, a, b) {
     return i === 1 ? b.n - a.n || b.hp - a.hp : b.n - a.n;
   }
-  function metric(i, x) {
+  function metric(i, x, legacy = false) {
     return i === 0
       ? 'GMV $' + x.n.toLocaleString()
       : i === 1
         ? x.n + ' 波 · 健康 ' + x.hp + '/20'
-        : x.role + ' · $' + x.n.toLocaleString();
+        : !legacy ? x.n + ' 探索分' : x.role + ' · $' + x.n.toLocaleString();
   }
-  let serverClosed = false,
+  let historyMode = false, serverClosed = false,
     serial = 0,
     online = false,
     board = [];
@@ -187,16 +187,16 @@
     if (!board.length && online) rows.textContent = '✧　等待首位挑战者　✧';
     for (const x of board) {
       let d = document.createElement('div');
-      d.textContent = '第 ' + x.place + ' 名　' + x.who + ' #' + x.tag + '　' + metric(tab, x);
+      d.textContent = '第 ' + x.place + ' 名　' + x.who + ' #' + x.tag + '　' + metric(tab, x, historyMode);
       rows.append(d);
     }
     el('cut').textContent =
-      (serverClosed ? '榜单已冻结，仍可练习' : '北京时间 2027/01/01 00:00 截止') +
+      (historyMode ? '旧版成绩 · 只读' : serverClosed ? '榜单已冻结，仍可练习' : '北京时间 2027/01/01 00:00 截止') +
       ' · ' +
       (online ? '每 20 秒刷新' : '未连接，成绩可能不是最新');
   }
-  async function requestBoard(i, entry) {
-    const response = await fetch('/api/ny27-board?game=' + i, {
+  async function requestBoard(i, entry, legacy = false) {
+    const response = await fetch('/api/ny27-board?game=' + i + (legacy ? '' : '&v=2'), {
       cache: 'no-store',
       signal: AbortSignal.timeout(10000),
       ...(entry
@@ -216,19 +216,24 @@
     const id = ++serial,
       i = tab;
     try {
-      const data = await requestBoard(i);
+      const data = await requestBoard(i, null, historyMode);
       if (!Array.isArray(data.rows)) throw Error();
       if (id !== serial || i !== tab) return;
       board = data.rows;
       online = true;
-      serverClosed = data.closed;
+      if (!historyMode) serverClosed = data.closed;
     } catch {
       if (id !== serial || i !== tab) return;
       online = false;
     }
     render();
   }
+  all('#editions button').forEach((b,index) => b.onclick = () => {
+    historyMode = index === 1;
+    boards();
+  });
   function boards() {
+    all('#editions button').forEach((b,i) => b.setAttribute('aria-pressed', String(historyMode === (i === 1))));
     frozen = closed();
     el('tabs').replaceChildren();
     names.forEach((name, i) =>
@@ -243,7 +248,10 @@
       ),
     );
     el('rule').textContent =
-      ['按 GMV 排名', '先比守住波数，再比剩余健康', '仅通关入榜 · 分职业比结余现金流'][tab] +
+      (historyMode ? ['按 GMV 排名', '先比守住波数，再比剩余健康', '仅通关入榜 · 分职业比结余现金流'] :
+        ['五位侠客同榜 · 按本局 GMV，满 180 秒进入无尽模式',
+         '三图连续闯关 · 按完整守住的波数，再比剩余健康，过第 4、8 波换图',
+         '港城探索 · 每个目标只计一次，宝匣 10、救援 20、支线 50、隐藏首领 100 分，银两不计'])[tab] +
       ' · 同分并列';
     board = [];
     online = false;
@@ -263,7 +271,13 @@
   document.addEventListener('visibilitychange', sync);
   all('nav button')[3].addEventListener('click', sync);
   el('player').addEventListener('close', sync);
+  // Returning to the same expedition may reopen its report without changing the score.
+  const published = new WeakMap();
   function offer(note, i, x) {
+    if (i === 2 && (published.get(note.ownerDocument) || 0) >= x.n) {
+      note.append(' 此探索进度已提交，取得新进展后可再次公开');
+      return;
+    }
     const doc = note.ownerDocument,
       label = doc.createElement('small'),
       check = doc.createElement('input');
@@ -274,7 +288,7 @@
       check,
       ' 同意将「' +
         who +
-        '」、榜单编号及本局成绩（含职业）长期保存到 Supabase，所有访客可见。请勿填写隐私。',
+        '」、榜单编号及本局成绩长期保存到 Supabase，所有访客可见。请勿填写隐私。',
     );
     note.append(label);
     const info = doc.createElement('span');
@@ -289,7 +303,7 @@
           nick: who,
           points: x.n,
           hp: x.hp,
-          job: x.role,
+          explore: x.explore,
           win: x.win,
           kills: x.kills,
           seconds: x.time,
@@ -300,6 +314,7 @@
           return;
         }
         if (r.status === 'saved' || r.status === 'kept') {
+          if (i === 2) published.set(doc, x.n);
           info.textContent = (r.status === 'saved' ? '已公开 · ' : '已保留公开最佳 · ') + '#' + r.tag;
           sync();
           return;
@@ -327,18 +342,19 @@
     note.append(info);
     if (!navigator.onLine) info.textContent = '公开榜暂未连接，联网后可手动提交';
   }
-  window.record2027 = function (w, b, s, x) {
+  window.record2027v2 = function (w, b, s, x) {
     if (w !== el('player').querySelector('iframe')?.contentWindow) return;
     let i = (tab = names.indexOf(el('gameName').textContent));
     if (i < 0) return;
+    historyMode = false;
     let t = Date.now(),
       k = scoreKey(i),
       a = get(k),
       prev = a.find((y) => y.who === who && x.role === y.role),
       status = serverClosed
         ? '截止后练习'
-        : i === 2 && !x.win
-          ? '未通关 · 继续加油'
+        : !x.n
+          ? '零分练习'
           : prev && cmp(i, x, prev) >= 0
             ? '保留原最佳'
             : '本机最佳';
@@ -362,14 +378,14 @@
     note.id = 'round-result';
     note.style = 'color:#ffda95;margin:10px 0;text-align:center';
     note.textContent = status + '　' + metric(i, x);
-    b.before(note);
+    (i === 2 ? b.parentElement : b).before(note);
     btn(
       note,
       '保存战绩海报',
       () =>
         poster27(
           names[i],
-          x.win ? '挑战成功' : '再接再厉',
+          i === 2 ? '港城探索' : x.win ? '挑战成功' : '再接再厉',
           [
             x.title,
             metric(i, x),
@@ -377,9 +393,7 @@
               ? '坚持 ' + x.time + ' 秒 · 击退 ' + x.kills + ' 只'
               : i === 1
                 ? '击退 ' + x.kills + ' 个威胁'
-                : x.win
-                  ? '通关'
-                  : '未通关',
+                : '匣 ' + x.explore[0] + ' · 救 ' + x.explore[1] + ' · 支线 ' + x.explore[2] + ' · 首领 ' + x.explore[3],
             status,
           ],
           t,
@@ -389,7 +403,8 @@
     ).style =
       'display:block;margin:10px auto;padding:12px 22px;border-radius:25px;border:0;background:#ffda95;color:#251235;font-weight:bold';
     if (serverClosed) note.append(' 已截榜，本局仅练习');
-    else if (i !== 2 || x.win) offer(note, i, x);
+    else if (x.n > 0) offer(note, i, x);
+    else note.append([' 击退敌人后可上榜',' 完整守住一波后可上榜',' 寻宝、救援、交支线或击败隐藏首领后可上榜'][i]);
   };
   function poster27(title, tag, lines, t, score) {return quizPoster(title,tag,lines,t,score)}
   function refresh() {
@@ -905,7 +920,7 @@ async function paintBoard(){
   r.innerHTML='<span class="hb-left"><span class="hb-idx"></span><span class="hb-name"></span></span><span class="hb-val"></span>'
   r.querySelector('.hb-idx').textContent=x.place
   r.querySelector('.hb-name').textContent=x.who+' #'+x.tag
-  r.querySelector('.hb-val').textContent=i===1?x.n+' 波 · '+x.hp+' HP':(i===2?x.role+' ':'')+'$'+x.n.toLocaleString()
+  r.querySelector('.hb-val').textContent=i===1?x.n+' 波 · '+x.hp+' HP':metric(i,x)
   r.title=metric(i,x); rows.append(r)
  }
  if(!rows.childElementCount)rows.textContent='暂无成绩 · 结算后可自愿公开'

@@ -7,6 +7,8 @@ async function serve(request, write) {
   const url = new URL(request.url);
   const headers = { 'Cache-Control': 'private, no-store' };
   const reply = (body, status = 200) => Response.json(body, { status, headers });
+  const v2 = url.searchParams.get('v') === '2';
+  if (write && !v2) return reply('closed');
   const g = Number(url.searchParams.get('game'));
   if (!url.searchParams.has('game') || ![0, 1, 2].includes(g)) return reply('invalid', 400);
   let owner = request.headers.get('cookie')?.match(/(?:^|;\s*)__Secure-ny27=([a-f0-9]{64})(?:;|$)/)?.[1];
@@ -31,7 +33,7 @@ async function serve(request, write) {
         return reply('invalid', 403);
       const raw = await request.text();
       if (raw.length > 512) return reply('invalid', 400);
-      const { nick, points, hp, job, seconds, kills, win, consent } = JSON.parse(raw);
+      const { nick, points, hp, explore, seconds, kills, win, consent } = JSON.parse(raw);
       if (
         consent !== true ||
         typeof nick !== 'string' ||
@@ -40,7 +42,7 @@ async function serve(request, write) {
         (g !== 2 && !Number.isSafeInteger(kills)) ||
         (g === 0 && !Number.isSafeInteger(seconds)) ||
         (g === 1 && !Number.isSafeInteger(hp)) ||
-        (g === 2 && typeof job !== 'string')
+        (g === 2 && (!Array.isArray(explore) || explore.length !== 4 || !explore.every(Number.isSafeInteger)))
       )
         return reply('invalid', 400);
       const ip =
@@ -53,7 +55,7 @@ async function serve(request, write) {
         nick,
         points,
         hp,
-        job,
+        explore,
         seconds,
         kills,
         win,
@@ -62,7 +64,7 @@ async function serve(request, write) {
     }
     const endpoint = process.env.SUPABASE_URL;
     if (endpoint !== 'https://rezqqvbuhiyzulicjstd.supabase.co') return reply('offline', 503);
-    const res = await fetch(endpoint + '/rest/v1/rpc/ny27_board', {
+    const res = await fetch(endpoint + '/rest/v1/rpc/' + (v2 ? 'ny27_v2_board' : 'ny27_board'), {
       method: 'POST',
       cache: 'no-store',
       headers: { apikey: process.env.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },

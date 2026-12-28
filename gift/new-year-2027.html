@@ -65,15 +65,15 @@ body:has(dialog[open]){overflow:hidden}
     </div><div hidden id=paper></div><details id=fullText><summary>查看完整解析</summary><div id=meaning></div></details><p><small>北京时间每整点刷新 · 每个昵称限抽一次 · 共 120 签 · 仅供娱乐</small></p>
 <div id=rare></div><details><summary id=progress></summary><div id=history></div></details></div></section>
 <dialog id=photo><img alt="长按保存海报"><a class=gold style="display:inline-block;padding:11px 21px;border-radius:30px;text-decoration:none">下载 PNG</a> <button onclick="this.closest('dialog').close()">关闭</button><p>也可长按图片保存</p></dialog>
-<style>body:has(#home[hidden]) #fx{z-index:-1}#tabs{gap:4px}#tabs button{font-size:clamp(12px,3vw,15px);padding:10px 6px}#tabs button{flex:1}#rows{max-height:210px;overflow:auto}#book details{margin-top:12px}</style>
+<style>body:has(#home[hidden]) #fx{z-index:-1}#editions button[aria-pressed=true]{background:#bd162f;color:white;border-color:#ff6b81}#tabs{gap:4px}#tabs button{font-size:clamp(12px,3vw,15px);padding:10px 6px}#tabs button{flex:1}#rows{max-height:210px;overflow:auto}#book details{margin-top:12px}</style>
 
 <section hidden id=personality><div id=quizPanel></div><div hidden id=profilePanel></div></section>
 <section hidden id=arcade><div class=label>NEW YEAR ARCADE</div><h1>跨年游戏厅</h1>
-<div id=boards class=panel><h2 style="margin:0 0 12px">跨年公开榜</h2><div class=row id=tabs></div><p id=rule></p><div id=rows></div><small id=cut></small><p>保存战绩海报，晒出你的跨年称号</p><small>各榜前 100 名 · 同一浏览器与昵称取最佳 · 同名看编号<br>本局自愿提交，旧记录不上传 · 仅供娱乐</small></div>
+<div id=boards class=panel><h2 style="margin:0 0 12px">跨年公开榜</h2><div class=row id=editions style="margin-bottom:10px"><button aria-pressed="true">新版挑战</button><button aria-pressed="false">历史榜</button></div><div class=row id=tabs></div><p id=rule></p><div id=rows></div><small id=cut></small><p>保存战绩海报，晒出你的跨年称号</p><small>各榜前 100 名 · 同一浏览器与昵称取最佳 · 同名看编号<br>本局自愿提交，旧记录不上传 · 仅供娱乐</small></div>
 <div id=games><button class="panel new" data-game="game4-valley.html"><span>🌌</span><b>赛博静谷</b><small>建设基地 · 点亮信标</small></button><button class="panel new" data-game="game5-rts-empire.html"><span>🚀</span><b>赛博星港</b><small>即时战略 · 星海远征</small></button><button class="panel new" data-game="game6-rhythm.html"><span>🎧</span><b>赛博节拍</b><small>四轨演奏 · 60 套谱面</small></button>
-<button class=panel data-game="game1-survivor.html"><span>⚔️</span><b>爆单幸存者</b><small>走位生存 · 挑战 GMV</small></button>
-<button class=panel data-game="game2-rts.html"><span>🏯</span><b>Q4 爆单防线</b><small>布塔迎敌 · 守住八波</small></button>
-<button class=panel data-game="game3-rpg.html"><span>🐉</span><b>亚马逊勇者</b><small>三种职业 · 勇闯黑五</small></button>
+<button class=panel data-game="game1-survivor.html"><span>⚔️</span><b>爆单幸存者</b><small>五位侠客 · 无尽生存</small></button>
+<button class=panel data-game="game2-rts.html"><span>🏯</span><b>Q4 爆单防线</b><small>15 种塔 · 三图连战</small></button>
+<button class=panel data-game="game3-rpg.html"><span>🐉</span><b>亚马逊勇者</b><small>港城探索 · 寻宝救援</small></button>
 <button class=panel data-game="the-acos-reflex.html"><span aria-hidden=true>🎯</span><b>广告竞价大挑战</b><small>判断广告去留</small></button>
 <button class=panel data-game="logistics-snake.html"><span aria-hidden=true>🐍</span><b>FBA补货惊魂</b><small>滑动规划补货路线</small></button>
 <button class=panel data-game="amazing-tycoon.html"><span aria-hidden=true>💰</span><b>姐夫模拟器</b><small>点击经营店铺</small></button>
@@ -117,7 +117,7 @@ const player=el('player');
 function loadGame(card){
   const frame=document.createElement('iframe');
   frame.title=el('gameName').textContent=card.querySelector('b').textContent;
-  frame.src='../games/'+card.dataset.game;
+  frame.src='../games/'+card.dataset.game+(/^game[123]-/.test(card.dataset.game)?'?v=2':'');
   player.querySelector('iframe')?.remove();
   frame.onload=()=>{
     // Leave room for the original board heading and the arcade toolbar.
@@ -138,4 +138,4 @@ player.onclose=()=>player.querySelector('iframe')?.remove();
 el('lobby').onclick=()=>player.close();
 el('backHome').onclick=()=>$('nav button').click();
 all('nav button').forEach((b,i)=>b.onclick=()=>{if(i&&sim)el('preview').click();view=i;all('section').forEach((s,j)=>s.hidden=i!==j);all('nav button').forEach((a,j)=>a.classList.toggle('on',i===j));el('stream').hidden=!!i;if(i)el('stream').replaceChildren();el('toggle').hidden=!!i;$('footer span:last-child').hidden=!!i;el('identity').classList.remove('open');el('scope').hidden=!!i;scrollTo(0,0)});
-</script><script src="ny27/cities.js"></script><script src="fortunes-2027.js"></script><script src="arcade-2027.js"></script><script src="presets-2027.js"></script><script src="wishes-2027.js"></script><script src="ny27/team.js"></script></html>
+</script><script src="ny27/cities.js"></script><script src="fortunes-2027.js"></script><script src="arcade-2027.js?v=2"></script><script src="presets-2027.js"></script><script src="wishes-2027.js"></script><script src="ny27/team.js"></script></html>
