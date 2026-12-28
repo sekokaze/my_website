@@ -20,7 +20,7 @@
           <div style="font-size:11px;color:#22e5ff;letter-spacing:2px;font-weight:800;">MEET BRAINYXIA · 头脑风暴</div>
           <h2 style="font-size:22px;font-weight:900;color:#fff;margin:2px 0 0;">头脑风暴 · 认识四位伙伴</h2>
         </div>
-        <button type="button" id="closeTeamDlg" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;width:32px;height:32px;border-radius:6px;cursor:pointer;font-size:15px;">✕</button>
+        <button type="button" id="closeTeamDlg" aria-label="关闭伙伴介绍" style="padding:0;display:grid;place-items:center;line-height:1;flex-shrink:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;width:32px;height:32px;border-radius:6px;cursor:pointer;font-size:15px;">✕</button>
       </div>
       <p style="font-size:12.5px;color:#94a3b8;margin:4px 0 0;">懒人哥、老马、Richard老冯和奋进哥Oliver。同一份广告报告，四个人会从哪里看起？（点击带公众号标签可一键复制）</p>
       <div class="tm-grid">

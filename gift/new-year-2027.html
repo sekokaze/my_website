@@ -180,4 +180,4 @@ player.onclose=()=>{player.querySelector('iframe')?.remove();player.querySelecto
 el('lobby').onclick=()=>player.close();
 el('backHome').onclick=()=>$('nav button').click();
 all('nav button').forEach((b,i)=>b.onclick=()=>{if(i&&sim)el('preview').click();view=i;all('section').forEach((s,j)=>s.hidden=i!==j);all('nav button').forEach((a,j)=>a.classList.toggle('on',i===j));el('stream').hidden=!!i;if(i)el('stream').replaceChildren();el('toggle').hidden=!!i;$('footer span:last-child').hidden=!!i;el('identity').classList.remove('open');el('scope').hidden=!!i;scrollTo(0,0)});
-</script><script src="ny27/cities.js?v=poster3"></script><script src="fortunes-2027.js"></script><script src="arcade-2027.js?v=3"></script><script src="presets-2027.js"></script><script src="wishes-2027.js"></script><script src="ny27/team.js"></script></html>
+</script><script src="ny27/cities.js?v=poster3"></script><script src="fortunes-2027.js"></script><script src="arcade-2027.js?v=3"></script><script src="presets-2027.js"></script><script src="wishes-2027.js"></script><script src="ny27/team.js?v=close1"></script></html>
